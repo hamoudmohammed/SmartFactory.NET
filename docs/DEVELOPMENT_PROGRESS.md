@@ -1,0 +1,31 @@
+# SmartFactory.NET — Development Progress
+
+**Author:** Mohammed Odai Hamoud  
+**Started:** 2026-12-23  
+
+## Environment Inspection
+- **OS:** Windows (x64)
+- **Git:** 2.56.1.windows.2
+- **Docker:** 29.10.2
+- **.NET SDK:** Microsoft .NET SDK 10.0.405 (`Microsoft.AspNetCore.App`, `Microsoft.NETCore.App`, `Microsoft.WindowsDesktop.App` 10.0.16 — native WPF execution supported)
+
+## Phase Checklist
+
+| Phase | Scope | Status | Notes |
+|---|---|---|---|
+| Phase 1 | Architecture, solution structure, domain models, database | Done | 8 projects, 0 warnings/0 errors, PostgreSQL `InitialCreate` migration, 34/34 unit tests passing |
+| Phase 2 | Machine simulator, state machine, MQTT communication | In Progress | Implementing 6 industrial machines, thread-safe simulation engine, and MQTTnet v5 client |
+| Phase 3 | REST API, JWT RBAC, SignalR hub, MQTT bridge | Pending | |
+| Phase 4 | WPF MVVM desktop application & real-time dashboard | Pending | |
+| Phase 5 | Production, alarms, maintenance, analytics | Pending | |
+| Phase 6 | Automated testing, Docker, CI/CD, documentation | Pending | |
+
+## Architectural Decisions Log
+1. **Clean Architecture (4 Core Layers + 2 Hosts):** Kept layers pragmatic without generic-repository boilerplate. `Domain` has zero external dependencies; `Application` defines focused interfaces, DTOs, MQTT contracts, and deterministic anomaly rules; `Infrastructure` owns EF Core (`Npgsql` + SQLite test support), MQTTnet v5 client, and security helpers.
+2. **MQTTnet v5 Resilience Wrapper:** MQTTnet v5 removed the legacy `ManagedClient`. A dedicated, thread-safe `MqttCommunicationService` handles connection lifecycle, automatic exponential-backoff reconnection, subscription restoration, and payload validation.
+3. **Rule-Based Anomaly Detection:** Implemented transparently as deterministic engineering rules (parasitic idle power draw, abnormal vibration-to-RPM ratio, rapid thermal drift, pressure instability) rather than claiming machine learning.
+4. **No Hardcoded Secrets:** JWT signing keys and seeded demo credentials are resolved exclusively from configuration/environment variables.
+5. **Up-to-date .NET 10.0.16 Dependencies:** All NuGet dependencies pinned to patched `.NET 10 LTS` versions with zero vulnerability warnings.
+
+## Known Issues & Limitations
+- None open in Phase 1.

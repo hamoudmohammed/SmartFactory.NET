@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Authors>Mohammed Odai Hamoud</Authors>
+    <Product>SmartFactory.NET</Product>
+    <Copyright>Copyright (c) 2026 Mohammed Odai Hamoud</Copyright>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+</Project>

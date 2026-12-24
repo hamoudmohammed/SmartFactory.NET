@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SmartFactory.Application</RootNamespace>
+    <AssemblyName>SmartFactory.Application</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SmartFactory.Domain\SmartFactory.Domain.csproj" />
+  </ItemGroup>
+</Project>

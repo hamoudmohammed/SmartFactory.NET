@@ -13,9 +13,9 @@
 
 | Phase | Scope | Status | Notes |
 |---|---|---|---|
-| Phase 1 | Architecture, solution structure, domain models, database | Done | 8 projects, 0 warnings/0 errors, PostgreSQL `InitialCreate` migration, 34/34 unit tests passing |
-| Phase 2 | Machine simulator, state machine, MQTT communication | In Progress | Implementing 6 industrial machines, thread-safe simulation engine, and MQTTnet v5 client |
-| Phase 3 | REST API, JWT RBAC, SignalR hub, MQTT bridge | Pending | |
+| Phase 1 | Architecture, solution structure, domain models, database | Done | 8 projects, 0 warnings/0 errors, PostgreSQL `InitialCreate` migration, 34 unit tests |
+| Phase 2 | Machine simulator, state machine, MQTT communication | Done | 6 industrial machines, thread-safe simulation engine, MQTTnet v5 client with reconnect, 47/47 tests passing |
+| Phase 3 | REST API, JWT RBAC, SignalR hub, MQTT bridge | In Progress | Implementing services, controllers, SignalR hub, JWT auth, Swagger, and integration tests |
 | Phase 4 | WPF MVVM desktop application & real-time dashboard | Pending | |
 | Phase 5 | Production, alarms, maintenance, analytics | Pending | |
 | Phase 6 | Automated testing, Docker, CI/CD, documentation | Pending | |
@@ -28,4 +28,4 @@
 5. **Up-to-date .NET 10.0.16 Dependencies:** All NuGet dependencies pinned to patched `.NET 10 LTS` versions with zero vulnerability warnings.
 
 ## Known Issues & Limitations
-- None open in Phase 1.
+- None open through Phase 2.

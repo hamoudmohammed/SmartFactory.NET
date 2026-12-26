@@ -1,0 +1,109 @@
+<UserControl x:Class="SmartFactory.Desktop.Views.ProductionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <!-- Orders Table -->
+        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,16">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,12">
+                    <TextBlock Text="{DynamicResource SectionProductionOrders}" FontSize="16" FontWeight="Bold" DockPanel.Dock="Left" />
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Content="Start" Style="{StaticResource SuccessButton}" Command="{Binding StartSelectedOrderCommand}" Margin="0,0,8,0" Padding="12,5" />
+                        <Button Content="Pause" Style="{StaticResource WarningButton}" Command="{Binding PauseSelectedOrderCommand}" Margin="0,0,8,0" Padding="12,5" />
+                        <Button Content="Complete" Style="{StaticResource PrimaryButton}" Command="{Binding CompleteSelectedOrderCommand}" Margin="0,0,8,0" Padding="12,5" />
+                        <Button Content="{DynamicResource BtnRefresh}" Style="{StaticResource GhostButton}" Command="{Binding LoadCommand}" Padding="12,5" />
+                    </StackPanel>
+                </DockPanel>
+
+                <DataGrid ItemsSource="{Binding Orders}" SelectedItem="{Binding SelectedOrder}" Style="{StaticResource IndustrialDataGrid}" MaxHeight="300">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Order #" Binding="{Binding OrderNumber}" Width="120" />
+                        <DataGridTextColumn Header="Product" Binding="{Binding ProductName}" Width="*" />
+                        <DataGridTextColumn Header="Machine" Binding="{Binding MachineCode}" Width="90" />
+                        <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="95" />
+                        <DataGridTextColumn Header="Progress" Binding="{Binding ProgressPercentage, StringFormat={}{0:F1}%}" Width="80" />
+                        <DataGridTextColumn Header="Completed / Target" Width="130">
+                            <DataGridTextColumn.Binding>
+                                <MultiBinding StringFormat="{}{0} / {1}">
+                                    <Binding Path="CompletedUnits" />
+                                    <Binding Path="TargetQuantity" />
+                                </MultiBinding>
+                            </DataGridTextColumn.Binding>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="Rejected" Binding="{Binding RejectedUnits}" Width="75" />
+                        <DataGridTextColumn Header="Cycle (s)" Binding="{Binding ActualCycleTimeSeconds, StringFormat=F1}" Width="75" />
+                        <DataGridTextColumn Header="OEE %" Binding="{Binding OeePercent, StringFormat={}{0:F1}%}" Width="78" />
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <TextBlock Text="{Binding StatusFeedback}" Foreground="{DynamicResource AccentBrush}" FontSize="12" Margin="0,10,0,0" />
+            </StackPanel>
+        </Border>
+
+        <!-- Create Order & Record Production Batch -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*" />
+                <ColumnDefinition Width="2*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource CardBorder}" Margin="0,0,12,0">
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource SectionCreateOrder}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12" />
+                    <UniformGrid Columns="2">
+                        <StackPanel Margin="0,0,8,8">
+                            <TextBlock Text="Order Number" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
+                            <TextBox Text="{Binding NewOrderNumber}" Style="{StaticResource IndustrialTextBox}" />
+                        </StackPanel>
+                        <StackPanel Margin="8,0,0,8">
+                            <TextBlock Text="Assigned Machine" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
+                            <ComboBox ItemsSource="{Binding AvailableMachines}" SelectedItem="{Binding NewOrderMachine}" DisplayMemberPath="Code" Style="{StaticResource IndustrialComboBox}" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,8,8">
+                            <TextBlock Text="Product Name" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
+                            <TextBox Text="{Binding NewProductName}" Style="{StaticResource IndustrialTextBox}" />
+                        </StackPanel>
+                        <StackPanel Margin="8,0,0,8">
+                            <TextBlock Text="Product SKU" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
+                            <TextBox Text="{Binding NewProductSku}" Style="{StaticResource IndustrialTextBox}" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,8,8">
+                            <TextBlock Text="Target Units" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
+                            <TextBox Text="{Binding NewTargetQuantity}" Style="{StaticResource IndustrialTextBox}" />
+                        </StackPanel>
+                        <StackPanel Margin="8,0,0,8">
+                            <TextBlock Text="Ideal Cycle Time (s)" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
+                            <TextBox Text="{Binding NewIdealCycleSeconds}" Style="{StaticResource IndustrialTextBox}" />
+                        </StackPanel>
+                    </UniformGrid>
+                    <Button Content="{DynamicResource BtnCreateOrder}" Style="{StaticResource PrimaryButton}" Command="{Binding CreateOrderCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="1" Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <TextBlock Text="Record Production Batch (Selected Order)" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12" />
+                    <UniformGrid Columns="2">
+                        <StackPanel Margin="0,0,6,8">
+                            <TextBlock Text="Units Produced" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
+                            <TextBox Text="{Binding BatchProduced}" Style="{StaticResource IndustrialTextBox}" />
+                        </StackPanel>
+                        <StackPanel Margin="6,0,0,8">
+                            <TextBlock Text="Units Rejected" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
+                            <TextBox Text="{Binding BatchRejected}" Style="{StaticResource IndustrialTextBox}" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,6,8">
+                            <TextBlock Text="Run Time (min)" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
+                            <TextBox Text="{Binding BatchRuntimeMinutes}" Style="{StaticResource IndustrialTextBox}" />
+                        </StackPanel>
+                        <StackPanel Margin="6,0,0,8">
+                            <TextBlock Text="Energy (kWh)" FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" />
+                            <TextBox Text="{Binding BatchEnergyKwh}" Style="{StaticResource IndustrialTextBox}" />
+                        </StackPanel>
+                    </UniformGrid>
+                    <Button Content="{DynamicResource BtnRecordBatch}" Style="{StaticResource SuccessButton}" Command="{Binding RecordBatchCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </StackPanel>
+</UserControl>

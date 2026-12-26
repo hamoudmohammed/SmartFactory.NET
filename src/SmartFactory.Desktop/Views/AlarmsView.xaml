@@ -1,0 +1,55 @@
+<UserControl x:Class="SmartFactory.Desktop.Views.AlarmsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <!-- Alarm Center Table -->
+        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,16">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,12">
+                    <TextBlock Text="{DynamicResource SectionAlarmCenter}" FontSize="16" FontWeight="Bold" DockPanel.Dock="Left" VerticalAlignment="Center" />
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <ComboBox ItemsSource="{Binding FilterOptions}" SelectedItem="{Binding SelectedFilter}" Width="140" Style="{StaticResource IndustrialComboBox}" Margin="0,0,10,0" />
+                        <Button Content="{DynamicResource BtnAcknowledge}" Style="{StaticResource WarningButton}" Command="{Binding AcknowledgeSelectedCommand}" Margin="0,0,8,0" />
+                        <Button Content="{DynamicResource BtnResolve}" Style="{StaticResource SuccessButton}" Command="{Binding ResolveSelectedCommand}" Margin="0,0,8,0" />
+                        <Button Content="{DynamicResource BtnRefresh}" Style="{StaticResource GhostButton}" Command="{Binding LoadCommand}" />
+                    </StackPanel>
+                </DockPanel>
+
+                <DataGrid ItemsSource="{Binding Alarms}" SelectedItem="{Binding SelectedAlarm}" Style="{StaticResource IndustrialDataGrid}" MaxHeight="380">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Triggered" Binding="{Binding TriggeredAt, StringFormat=yyyy-MM-dd HH:mm:ss}" Width="145" />
+                        <DataGridTextColumn Header="Machine" Binding="{Binding MachineCode}" Width="90" />
+                        <DataGridTemplateColumn Header="Severity" Width="95">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border CornerRadius="8" Padding="8,2" HorizontalAlignment="Left"
+                                            Background="{Binding Severity, Converter={StaticResource AlarmSeverityToBrushConverter}}">
+                                        <TextBlock Text="{Binding Severity}" FontSize="11" FontWeight="Bold" Foreground="#FFFFFF" />
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="105" />
+                        <DataGridTextColumn Header="Code" Binding="{Binding Code}" Width="130" />
+                        <DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="*" />
+                        <DataGridTextColumn Header="Ack By" Binding="{Binding AcknowledgedBy}" Width="95" />
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <TextBlock Text="{Binding StatusFeedback}" Foreground="{DynamicResource AccentBrush}" FontSize="12" Margin="0,10,0,0" />
+            </StackPanel>
+        </Border>
+
+        <!-- Simulated Fault Injection Panel (Admin) -->
+        <Border Style="{StaticResource CardBorder}">
+            <StackPanel>
+                <TextBlock Text="Fault Simulation Panel (Simulated Equipment Only — Administrator)" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+                <StackPanel Orientation="Horizontal">
+                    <ComboBox ItemsSource="{Binding Machines}" SelectedItem="{Binding FaultTargetMachine}" DisplayMemberPath="Code" Width="180" Style="{StaticResource IndustrialComboBox}" Margin="0,0,10,0" />
+                    <ComboBox ItemsSource="{Binding FaultCodes}" SelectedItem="{Binding SelectedFaultCode}" Width="190" Style="{StaticResource IndustrialComboBox}" Margin="0,0,10,0" />
+                    <Button Content="{DynamicResource BtnSimulateFault}" Style="{StaticResource DangerButton}" Command="{Binding SimulateFaultCommand}" IsEnabled="{Binding IsAdmin}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,59 @@
+<UserControl x:Class="SmartFactory.Desktop.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <Grid Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource CardBorder}" Margin="0,0,12,0">
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource SectionSettingsAppearance}" FontSize="15" FontWeight="Bold" Margin="0,0,0,12" />
+                    <CheckBox Content="Dark Industrial Theme" IsChecked="{Binding IsDarkTheme}" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="13" Margin="0,0,0,12" />
+
+                    <TextBlock Text="{DynamicResource LabelLanguage}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,4" />
+                    <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" Width="220" HorizontalAlignment="Left" Style="{StaticResource IndustrialComboBox}" Margin="0,0,0,14" />
+
+                    <TextBlock Text="{DynamicResource LabelApiUrl}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,4" />
+                    <StackPanel Orientation="Horizontal">
+                        <TextBox Text="{Binding ApiBaseUrl}" Width="280" Style="{StaticResource IndustrialTextBox}" Margin="0,0,8,0" />
+                        <Button Content="Apply" Style="{StaticResource PrimaryButton}" Command="{Binding ApplyApiUrlCommand}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding StatusFeedback}" Foreground="{DynamicResource AccentBrush}" FontSize="12" Margin="0,8,0,0" />
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="1" Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <TextBlock Text="Active Session &amp; System Info" FontSize="15" FontWeight="Bold" Margin="0,0,0,12" />
+                    <TextBlock FontSize="13" Margin="0,0,0,6"><Run Text="User: " Foreground="{DynamicResource SecondaryTextBrush}" /><Run Text="{Binding CurrentUser.FullName}" FontWeight="SemiBold" /></TextBlock>
+                    <TextBlock FontSize="13" Margin="0,0,0,6"><Run Text="Username: " Foreground="{DynamicResource SecondaryTextBrush}" /><Run Text="{Binding CurrentUser.Username}" /></TextBlock>
+                    <TextBlock FontSize="13" Margin="0,0,0,6"><Run Text="Email: " Foreground="{DynamicResource SecondaryTextBrush}" /><Run Text="{Binding CurrentUser.Email}" /></TextBlock>
+                    <TextBlock FontSize="13" Margin="0,0,0,12"><Run Text="Role: " Foreground="{DynamicResource SecondaryTextBrush}" /><Run Text="{Binding CurrentUser.Role}" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" /></TextBlock>
+                    <TextBlock Text="SmartFactory.NET • .NET 10 LTS • Author: Mohammed Odai Hamoud" FontSize="11" Foreground="{DynamicResource MutedTextBrush}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Audit Logs (Administrator only) -->
+        <Border Style="{StaticResource CardBorder}" Visibility="{Binding IsAdmin, Converter={StaticResource BoolToVisibilityConverter}}">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,10">
+                    <TextBlock Text="{DynamicResource SectionAuditLogs}" FontSize="15" FontWeight="Bold" DockPanel.Dock="Left" />
+                    <Button Content="{DynamicResource BtnRefresh}" Style="{StaticResource GhostButton}" Command="{Binding LoadAuditLogsCommand}" DockPanel.Dock="Right" Padding="10,4" />
+                </DockPanel>
+                <DataGrid ItemsSource="{Binding AuditLogs}" Style="{StaticResource IndustrialDataGrid}" MaxHeight="340">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Timestamp" Binding="{Binding Timestamp, StringFormat=yyyy-MM-dd HH:mm:ss}" Width="145" />
+                        <DataGridTextColumn Header="User" Binding="{Binding Username}" Width="100" />
+                        <DataGridTextColumn Header="Action" Binding="{Binding Action}" Width="180" />
+                        <DataGridTextColumn Header="Entity" Binding="{Binding EntityId}" Width="130" />
+                        <DataGridTextColumn Header="Details" Binding="{Binding Details}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

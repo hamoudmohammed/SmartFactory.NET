@@ -66,11 +66,12 @@
 
             <Border Grid.Column="0" Style="{StaticResource CardBorder}" Margin="0,0,12,0">
                 <StackPanel>
-                    <DockPanel Margin="0,0,0,10">
-                        <TextBlock Text="{DynamicResource SectionLiveTelemetry}" FontSize="15" FontWeight="SemiBold" DockPanel.Dock="Left" />
-                        <Button Content="{DynamicResource BtnRefresh}" Style="{StaticResource GhostButton}" Command="{Binding LoadCommand}" DockPanel.Dock="Right" Padding="10,4" />
+                    <DockPanel LastChildFill="False" Margin="0,0,0,10">
+                        <TextBlock Text="{DynamicResource SectionLiveTelemetry}" FontSize="15" FontWeight="SemiBold" DockPanel.Dock="Left" VerticalAlignment="Center" />
+                        <Button Content="{DynamicResource BtnRefresh}" Style="{StaticResource GhostButton}" Command="{Binding LoadCommand}" DockPanel.Dock="Right" Padding="12,5" />
                     </DockPanel>
                     <lvc:CartesianChart Height="240"
+                                        Background="{DynamicResource SurfaceBrush}"
                                         Series="{Binding TelemetryChartSeries}"
                                         XAxes="{Binding TelemetryXAxes}"
                                         YAxes="{Binding TelemetryYAxes}" />
@@ -81,6 +82,7 @@
                 <StackPanel>
                     <TextBlock Text="{DynamicResource SectionOeeBreakdown}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
                     <lvc:CartesianChart Height="240"
+                                        Background="{DynamicResource SurfaceBrush}"
                                         Series="{Binding OeeChartSeries}"
                                         XAxes="{Binding OeeChartXAxes}"
                                         YAxes="{Binding OeeChartYAxes}" />
@@ -108,9 +110,9 @@
                             <DataTemplate>
                                 <Border Style="{StaticResource ElevatedCardBorder}" Margin="0,0,10,10">
                                     <StackPanel>
-                                        <DockPanel Margin="0,0,0,6">
-                                            <TextBlock Text="{Binding Code}" FontWeight="Bold" FontSize="14" DockPanel.Dock="Left" />
-                                            <Border DockPanel.Dock="Right" CornerRadius="10" Padding="8,2"
+                                        <DockPanel LastChildFill="False" Margin="0,0,0,6">
+                                            <TextBlock Text="{Binding Code}" FontWeight="Bold" FontSize="14" DockPanel.Dock="Left" VerticalAlignment="Center" />
+                                            <Border DockPanel.Dock="Right" CornerRadius="10" Padding="9,2"
                                                     Background="{Binding Status, Converter={StaticResource MachineStatusToBrushConverter}}">
                                                 <TextBlock Text="{Binding Status}" FontSize="11" FontWeight="Bold" Foreground="#FFFFFF" />
                                             </Border>

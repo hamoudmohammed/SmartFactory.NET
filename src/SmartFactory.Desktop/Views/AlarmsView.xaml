@@ -5,7 +5,7 @@
         <!-- Alarm Center Table -->
         <Border Style="{StaticResource CardBorder}" Margin="0,0,0,16">
             <StackPanel>
-                <DockPanel Margin="0,0,0,12">
+                <DockPanel LastChildFill="False" Margin="0,0,0,12">
                     <TextBlock Text="{DynamicResource SectionAlarmCenter}" FontSize="16" FontWeight="Bold" DockPanel.Dock="Left" VerticalAlignment="Center" />
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                         <ComboBox ItemsSource="{Binding FilterOptions}" SelectedItem="{Binding SelectedFilter}" Width="140" Style="{StaticResource IndustrialComboBox}" Margin="0,0,10,0" />

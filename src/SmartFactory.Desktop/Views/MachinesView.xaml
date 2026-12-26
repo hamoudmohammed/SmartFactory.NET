@@ -12,9 +12,9 @@
         <!-- Left Machine Selector List -->
         <Border Grid.Column="0" Style="{StaticResource CardBorder}" Margin="0,0,16,0">
             <DockPanel>
-                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-                    <TextBlock Text="{DynamicResource NavMachines}" FontSize="16" FontWeight="Bold" DockPanel.Dock="Left" />
-                    <Button Content="{DynamicResource BtnRefresh}" Style="{StaticResource GhostButton}" Command="{Binding LoadCommand}" DockPanel.Dock="Right" Padding="10,4" />
+                <DockPanel LastChildFill="False" DockPanel.Dock="Top" Margin="0,0,0,12">
+                    <TextBlock Text="{DynamicResource NavMachines}" FontSize="16" FontWeight="Bold" DockPanel.Dock="Left" VerticalAlignment="Center" />
+                    <Button Content="{DynamicResource BtnRefresh}" Style="{StaticResource GhostButton}" Command="{Binding LoadCommand}" DockPanel.Dock="Right" Padding="12,5" />
                 </DockPanel>
 
                 <ListBox ItemsSource="{Binding Machines}"
@@ -26,9 +26,9 @@
                         <DataTemplate>
                             <Border Style="{StaticResource ElevatedCardBorder}" Margin="0,0,0,8">
                                 <StackPanel>
-                                    <DockPanel>
-                                        <TextBlock Text="{Binding Code}" FontWeight="Bold" FontSize="14" DockPanel.Dock="Left" />
-                                        <Border DockPanel.Dock="Right" CornerRadius="10" Padding="8,2"
+                                    <DockPanel LastChildFill="False">
+                                        <TextBlock Text="{Binding Code}" FontWeight="Bold" FontSize="14" DockPanel.Dock="Left" VerticalAlignment="Center" />
+                                        <Border DockPanel.Dock="Right" CornerRadius="10" Padding="9,2"
                                                 Background="{Binding Status, Converter={StaticResource MachineStatusToBrushConverter}}">
                                             <TextBlock Text="{Binding Status}" FontSize="11" FontWeight="Bold" Foreground="#FFFFFF" />
                                         </Border>
@@ -52,7 +52,7 @@
             <!-- Header & Command Controls -->
             <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                 <StackPanel>
-                    <DockPanel Margin="0,0,0,12">
+                    <DockPanel LastChildFill="False" Margin="0,0,0,12">
                         <StackPanel DockPanel.Dock="Left">
                             <TextBlock Text="{Binding SelectedDetail.Name}" FontSize="18" FontWeight="Bold" />
                             <TextBlock FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}">
@@ -132,6 +132,7 @@
                 <StackPanel>
                     <TextBlock Text="Historical Telemetry (Temperature °C &amp; Power kW)" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8" />
                     <lvc:CartesianChart Height="200"
+                                        Background="{DynamicResource SurfaceBrush}"
                                         Series="{Binding HistorySeries}"
                                         XAxes="{Binding HistoryXAxes}"
                                         YAxes="{Binding HistoryYAxes}" />

@@ -51,10 +51,10 @@
 
                     <!-- Navigation Items -->
                     <StackPanel>
-                        <RadioButton Content="{DynamicResource NavDashboard}" Style="{StaticResource SidebarNavButton}" IsChecked="True" Command="{Binding NavigateCommand}" CommandParameter="Dashboard" />
-                        <RadioButton Content="{DynamicResource NavMachines}" Style="{StaticResource SidebarNavButton}" Command="{Binding NavigateCommand}" CommandParameter="Machines" />
-                        <RadioButton Content="{DynamicResource NavProduction}" Style="{StaticResource SidebarNavButton}" Command="{Binding NavigateCommand}" CommandParameter="Production" />
-                        <RadioButton Style="{StaticResource SidebarNavButton}" Command="{Binding NavigateCommand}" CommandParameter="Alarms">
+                        <RadioButton Content="{DynamicResource NavDashboard}" Style="{StaticResource SidebarNavButton}" IsChecked="{Binding ActiveSection, Mode=OneWay, Converter={StaticResource StringEqualsConverter}, ConverterParameter=Dashboard}" Command="{Binding NavigateCommand}" CommandParameter="Dashboard" />
+                        <RadioButton Content="{DynamicResource NavMachines}" Style="{StaticResource SidebarNavButton}" IsChecked="{Binding ActiveSection, Mode=OneWay, Converter={StaticResource StringEqualsConverter}, ConverterParameter=Machines}" Command="{Binding NavigateCommand}" CommandParameter="Machines" />
+                        <RadioButton Content="{DynamicResource NavProduction}" Style="{StaticResource SidebarNavButton}" IsChecked="{Binding ActiveSection, Mode=OneWay, Converter={StaticResource StringEqualsConverter}, ConverterParameter=Production}" Command="{Binding NavigateCommand}" CommandParameter="Production" />
+                        <RadioButton Style="{StaticResource SidebarNavButton}" IsChecked="{Binding ActiveSection, Mode=OneWay, Converter={StaticResource StringEqualsConverter}, ConverterParameter=Alarms}" Command="{Binding NavigateCommand}" CommandParameter="Alarms">
                             <DockPanel LastChildFill="False" Width="180">
                                 <TextBlock Text="{DynamicResource NavAlarms}" DockPanel.Dock="Left" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
                                 <Border DockPanel.Dock="Right" Background="{DynamicResource DangerBrush}" CornerRadius="10" Padding="7,1" Margin="8,0,0,0">
@@ -62,9 +62,9 @@
                                 </Border>
                             </DockPanel>
                         </RadioButton>
-                        <RadioButton Content="{DynamicResource NavMaintenance}" Style="{StaticResource SidebarNavButton}" Command="{Binding NavigateCommand}" CommandParameter="Maintenance" />
-                        <RadioButton Content="{DynamicResource NavAnalytics}" Style="{StaticResource SidebarNavButton}" Command="{Binding NavigateCommand}" CommandParameter="Analytics" />
-                        <RadioButton Content="{DynamicResource NavSettings}" Style="{StaticResource SidebarNavButton}" Command="{Binding NavigateCommand}" CommandParameter="Settings" />
+                        <RadioButton Content="{DynamicResource NavMaintenance}" Style="{StaticResource SidebarNavButton}" IsChecked="{Binding ActiveSection, Mode=OneWay, Converter={StaticResource StringEqualsConverter}, ConverterParameter=Maintenance}" Command="{Binding NavigateCommand}" CommandParameter="Maintenance" />
+                        <RadioButton Content="{DynamicResource NavAnalytics}" Style="{StaticResource SidebarNavButton}" IsChecked="{Binding ActiveSection, Mode=OneWay, Converter={StaticResource StringEqualsConverter}, ConverterParameter=Analytics}" Command="{Binding NavigateCommand}" CommandParameter="Analytics" />
+                        <RadioButton Content="{DynamicResource NavSettings}" Style="{StaticResource SidebarNavButton}" IsChecked="{Binding ActiveSection, Mode=OneWay, Converter={StaticResource StringEqualsConverter}, ConverterParameter=Settings}" Command="{Binding NavigateCommand}" CommandParameter="Settings" />
                     </StackPanel>
                 </DockPanel>
             </Border>

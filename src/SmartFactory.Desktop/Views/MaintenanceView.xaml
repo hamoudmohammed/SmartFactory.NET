@@ -5,9 +5,9 @@
         <!-- Operating Hours & Due Reminders -->
         <Border Style="{StaticResource CardBorder}" Margin="0,0,0,16">
             <StackPanel>
-                <DockPanel Margin="0,0,0,10">
-                    <TextBlock Text="Machine Operating Hours &amp; Preventive Maintenance Countdown" FontSize="15" FontWeight="Bold" DockPanel.Dock="Left" />
-                    <Button Content="{DynamicResource BtnRefresh}" Style="{StaticResource GhostButton}" Command="{Binding LoadCommand}" DockPanel.Dock="Right" Padding="10,4" />
+                <DockPanel LastChildFill="False" Margin="0,0,0,10">
+                    <TextBlock Text="Machine Operating Hours &amp; Preventive Maintenance Countdown" FontSize="15" FontWeight="Bold" DockPanel.Dock="Left" VerticalAlignment="Center" />
+                    <Button Content="{DynamicResource BtnRefresh}" Style="{StaticResource GhostButton}" Command="{Binding LoadCommand}" DockPanel.Dock="Right" Padding="12,5" />
                 </DockPanel>
                 <ItemsControl ItemsSource="{Binding Machines}">
                     <ItemsControl.ItemsPanel>
@@ -19,7 +19,7 @@
                         <DataTemplate>
                             <Border Style="{StaticResource ElevatedCardBorder}" Margin="0,0,10,10">
                                 <StackPanel>
-                                    <DockPanel>
+                                    <DockPanel LastChildFill="False">
                                         <TextBlock Text="{Binding Code}" FontWeight="Bold" FontSize="14" DockPanel.Dock="Left" />
                                         <TextBlock DockPanel.Dock="Right" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource WarningBrush}"
                                                    Visibility="{Binding IsMaintenanceDue, Converter={StaticResource BoolToVisibilityConverter}}"
@@ -48,9 +48,9 @@
 
             <Border Grid.Column="0" Style="{StaticResource CardBorder}" Margin="0,0,12,0">
                 <StackPanel>
-                    <DockPanel Margin="0,0,0,10">
-                        <TextBlock Text="{DynamicResource SectionMaintenanceSchedule}" FontSize="15" FontWeight="SemiBold" DockPanel.Dock="Left" />
-                        <Button Content="{DynamicResource BtnCompleteMaintenance}" Style="{StaticResource SuccessButton}" Command="{Binding CompleteSelectedCommand}" DockPanel.Dock="Right" Padding="10,4" />
+                    <DockPanel LastChildFill="False" Margin="0,0,0,10">
+                        <TextBlock Text="{DynamicResource SectionMaintenanceSchedule}" FontSize="15" FontWeight="SemiBold" DockPanel.Dock="Left" VerticalAlignment="Center" />
+                        <Button Content="{DynamicResource BtnCompleteMaintenance}" Style="{StaticResource SuccessButton}" Command="{Binding CompleteSelectedCommand}" DockPanel.Dock="Right" Padding="12,5" />
                     </DockPanel>
                     <DataGrid ItemsSource="{Binding Records}" SelectedItem="{Binding SelectedRecord}" Style="{StaticResource IndustrialDataGrid}" MaxHeight="260">
                         <DataGrid.Columns>

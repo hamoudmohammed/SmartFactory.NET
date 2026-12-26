@@ -102,7 +102,10 @@ public partial class DashboardViewModel : ObservableObject
         [
             new Axis
             {
-                Labels = ["Availability", "Performance", "Quality", "OEE"],
+                Labels = ["Avail.", "Perf.", "Quality", "OEE"],
+                TextSize = 12,
+                MinStep = 1,
+                ForceStepToMin = true,
                 LabelsPaint = new SolidColorPaint(SKColor.Parse("#94A3B8"))
             }
         ];

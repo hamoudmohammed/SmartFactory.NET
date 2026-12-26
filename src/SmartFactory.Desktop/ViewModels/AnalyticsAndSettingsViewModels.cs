@@ -53,6 +53,9 @@ public partial class AnalyticsViewModel : ObservableObject
             new Axis
             {
                 Labels = [],
+                TextSize = 11,
+                MinStep = 1,
+                ForceStepToMin = true,
                 LabelsPaint = new SolidColorPaint(SKColor.Parse("#94A3B8"))
             }
         ];
@@ -84,6 +87,9 @@ public partial class AnalyticsViewModel : ObservableObject
             new Axis
             {
                 Labels = [],
+                TextSize = 11,
+                MinStep = 1,
+                ForceStepToMin = true,
                 LabelsPaint = new SolidColorPaint(SKColor.Parse("#94A3B8"))
             }
         ];

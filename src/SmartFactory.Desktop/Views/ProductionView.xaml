@@ -5,8 +5,8 @@
         <!-- Orders Table -->
         <Border Style="{StaticResource CardBorder}" Margin="0,0,0,16">
             <StackPanel>
-                <DockPanel Margin="0,0,0,12">
-                    <TextBlock Text="{DynamicResource SectionProductionOrders}" FontSize="16" FontWeight="Bold" DockPanel.Dock="Left" />
+                <DockPanel LastChildFill="False" Margin="0,0,0,12">
+                    <TextBlock Text="{DynamicResource SectionProductionOrders}" FontSize="16" FontWeight="Bold" DockPanel.Dock="Left" VerticalAlignment="Center" />
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                         <Button Content="Start" Style="{StaticResource SuccessButton}" Command="{Binding StartSelectedOrderCommand}" Margin="0,0,8,0" Padding="12,5" />
                         <Button Content="Pause" Style="{StaticResource WarningButton}" Command="{Binding PauseSelectedOrderCommand}" Margin="0,0,8,0" Padding="12,5" />

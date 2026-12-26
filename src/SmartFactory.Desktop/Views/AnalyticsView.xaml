@@ -47,14 +47,14 @@
             <Border Grid.Column="0" Style="{StaticResource CardBorder}" Margin="0,0,12,0">
                 <StackPanel>
                     <TextBlock Text="{DynamicResource SectionAnalyticsOee}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
-                    <lvc:CartesianChart Height="250" Series="{Binding MachineOeeSeries}" XAxes="{Binding MachineOeeXAxes}" YAxes="{Binding MachineOeeYAxes}" />
+                    <lvc:CartesianChart Height="250" Background="{DynamicResource SurfaceBrush}" Series="{Binding MachineOeeSeries}" XAxes="{Binding MachineOeeXAxes}" YAxes="{Binding MachineOeeYAxes}" />
                 </StackPanel>
             </Border>
 
             <Border Grid.Column="1" Style="{StaticResource CardBorder}">
                 <StackPanel>
                     <TextBlock Text="{DynamicResource SectionAnalyticsPower}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
-                    <lvc:CartesianChart Height="250" Series="{Binding MachinePowerSeries}" XAxes="{Binding MachinePowerXAxes}" YAxes="{Binding MachinePowerYAxes}" />
+                    <lvc:CartesianChart Height="250" Background="{DynamicResource SurfaceBrush}" Series="{Binding MachinePowerSeries}" XAxes="{Binding MachinePowerXAxes}" YAxes="{Binding MachinePowerYAxes}" />
                 </StackPanel>
             </Border>
         </Grid>
@@ -62,9 +62,9 @@
         <!-- Per-Machine KPI Breakdown Table -->
         <Border Style="{StaticResource CardBorder}">
             <StackPanel>
-                <DockPanel Margin="0,0,0,10">
-                    <TextBlock Text="Per-Machine Performance &amp; Energy Breakdown" FontSize="15" FontWeight="SemiBold" DockPanel.Dock="Left" />
-                    <Button Content="{DynamicResource BtnRefresh}" Style="{StaticResource GhostButton}" Command="{Binding LoadCommand}" DockPanel.Dock="Right" Padding="10,4" />
+                <DockPanel LastChildFill="False" Margin="0,0,0,10">
+                    <TextBlock Text="Per-Machine Performance &amp; Energy Breakdown" FontSize="15" FontWeight="SemiBold" DockPanel.Dock="Left" VerticalAlignment="Center" />
+                    <Button Content="{DynamicResource BtnRefresh}" Style="{StaticResource GhostButton}" Command="{Binding LoadCommand}" DockPanel.Dock="Right" Padding="12,5" />
                 </DockPanel>
                 <DataGrid ItemsSource="{Binding MachineBreakdown}" Style="{StaticResource IndustrialDataGrid}">
                     <DataGrid.Columns>

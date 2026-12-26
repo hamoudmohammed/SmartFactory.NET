@@ -1,0 +1,77 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="AppTitle">SmartFactory.NET — Industrie-Überwachung &amp; MES</sys:String>
+    <sys:String x:Key="SimulationDisclaimer">SIMULATIONSUMGEBUNG — Nicht für reale Anlagensteuerung zertifiziert</sys:String>
+
+    <!-- Navigation -->
+    <sys:String x:Key="NavDashboard">Übersicht</sys:String>
+    <sys:String x:Key="NavMachines">Maschinen</sys:String>
+    <sys:String x:Key="NavProduction">Produktion</sys:String>
+    <sys:String x:Key="NavAlarms">Alarme</sys:String>
+    <sys:String x:Key="NavMaintenance">Wartung</sys:String>
+    <sys:String x:Key="NavAnalytics">Analysen</sys:String>
+    <sys:String x:Key="NavSettings">Einstellungen</sys:String>
+
+    <!-- Auth -->
+    <sys:String x:Key="LoginTitle">Anmeldung bei SmartFactory.NET</sys:String>
+    <sys:String x:Key="LoginSubtitle">Mit Bediener- oder Administrator-Konto anmelden</sys:String>
+    <sys:String x:Key="LabelApiUrl">Backend-API-URL</sys:String>
+    <sys:String x:Key="LabelUsername">Benutzername</sys:String>
+    <sys:String x:Key="LabelPassword">Passwort</sys:String>
+    <sys:String x:Key="BtnSignIn">Anmelden</sys:String>
+    <sys:String x:Key="BtnSignOut">Abmelden</sys:String>
+
+    <!-- Dashboard KPIs -->
+    <sys:String x:Key="KpiTotalMachines">Maschinen gesamt</sys:String>
+    <sys:String x:Key="KpiRunning">In Betrieb</sys:String>
+    <sys:String x:Key="KpiStopped">Gestoppt / Störung</sys:String>
+    <sys:String x:Key="KpiActiveAlarms">Aktive Alarme</sys:String>
+    <sys:String x:Key="KpiProductionOutput">Produktionsmenge</sys:String>
+    <sys:String x:Key="KpiEnergyConsumption">Leistungsaufnahme</sys:String>
+    <sys:String x:Key="KpiOee">Werks-OEE</sys:String>
+    <sys:String x:Key="SectionLiveTelemetry">Echtzeit-Telemetrieverlauf</sys:String>
+    <sys:String x:Key="SectionOeeBreakdown">OEE-Komponentenaufschlüsselung</sys:String>
+    <sys:String x:Key="SectionMachineFleet">Maschinenstatus Halle</sys:String>
+    <sys:String x:Key="SectionRecentEvents">Aktuelle Systemereignisse</sys:String>
+
+    <!-- Machines -->
+    <sys:String x:Key="SectionMachineControl">Simuliertes Maschinen-Bedienfeld</sys:String>
+    <sys:String x:Key="BtnStart">Starten</sys:String>
+    <sys:String x:Key="BtnStop">Stoppen</sys:String>
+    <sys:String x:Key="BtnEmergencyStop">NOT-AUS</sys:String>
+    <sys:String x:Key="BtnReleaseEStop">Not-Aus entriegeln</sys:String>
+    <sys:String x:Key="BtnResetFault">Störung quittieren</sys:String>
+    <sys:String x:Key="BtnMaintenanceOn">Wartungsmodus</sys:String>
+    <sys:String x:Key="BtnMaintenanceOff">Wartung beenden</sys:String>
+    <sys:String x:Key="BtnToggleDoor">Schutztür umschalten</sys:String>
+    <sys:String x:Key="BtnSaveParameters">Parameter übernehmen</sys:String>
+    <sys:String x:Key="BtnSaveThresholds">Grenzwerte speichern</sys:String>
+    <sys:String x:Key="BtnRefresh">Aktualisieren</sys:String>
+
+    <!-- Production -->
+    <sys:String x:Key="SectionProductionOrders">Fertigungsaufträge &amp; OEE-Erfassung</sys:String>
+    <sys:String x:Key="SectionCreateOrder">Fertigungsauftrag anlegen</sys:String>
+    <sys:String x:Key="BtnCreateOrder">Auftrag erstellen</sys:String>
+    <sys:String x:Key="BtnRecordBatch">Los erfassen</sys:String>
+
+    <!-- Alarms -->
+    <sys:String x:Key="SectionAlarmCenter">Industrie-Alarmzentrale</sys:String>
+    <sys:String x:Key="BtnAcknowledge">Quittieren</sys:String>
+    <sys:String x:Key="BtnResolve">Beheben</sys:String>
+    <sys:String x:Key="BtnSimulateFault">Störung simulieren</sys:String>
+
+    <!-- Maintenance -->
+    <sys:String x:Key="SectionMaintenanceSchedule">Wartungspläne &amp; Servicehistorie</sys:String>
+    <sys:String x:Key="SectionRuleAnomalies">Regelbasierte Anomalieerkennung (Deterministische Regeln)</sys:String>
+    <sys:String x:Key="BtnScheduleMaintenance">Wartung planen</sys:String>
+    <sys:String x:Key="BtnCompleteMaintenance">Als erledigt markieren</sys:String>
+
+    <!-- Analytics & Settings -->
+    <sys:String x:Key="SectionAnalyticsOee">OEE-Vergleich je Maschine (%)</sys:String>
+    <sys:String x:Key="SectionAnalyticsPower">Durchschnittliche Leistung je Maschine (kW)</sys:String>
+    <sys:String x:Key="SectionSettingsAppearance">Darstellung &amp; Sprache</sys:String>
+    <sys:String x:Key="SectionAuditLogs">Sicherheits-Auditprotokoll (Administrator)</sys:String>
+    <sys:String x:Key="LabelTheme">Design</sys:String>
+    <sys:String x:Key="LabelLanguage">Sprache</sys:String>
+</ResourceDictionary>

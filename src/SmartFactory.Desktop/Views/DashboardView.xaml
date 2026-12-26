@@ -1,0 +1,159 @@
+<UserControl x:Class="SmartFactory.Desktop.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF">
+
+    <StackPanel>
+        <!-- KPI Summary Row -->
+        <UniformGrid Columns="4" Margin="0,0,0,16">
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,12,0">
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource KpiTotalMachines}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                        <TextBlock Text="{Binding RunningMachines}" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" />
+                        <TextBlock Text=" / " FontSize="22" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Bottom" Margin="2,0,2,3" />
+                        <TextBlock Text="{Binding TotalMachines}" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Bottom" Margin="0,0,0,3" />
+                    </StackPanel>
+                    <TextBlock FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,4,0,0">
+                        <Run Text="Stopped / Fault: " />
+                        <Run Text="{Binding StoppedMachines}" />
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,12,0">
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource KpiOee}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
+                    <TextBlock FontSize="28" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,6,0,0">
+                        <Run Text="{Binding AverageOeePercent, StringFormat=F1}" /><Run Text="%" />
+                    </TextBlock>
+                    <TextBlock FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,4,0,0">
+                        <Run Text="A:" /><Run Text="{Binding AvailabilityPercent, StringFormat=F0}" /><Run Text="%  P:" />
+                        <Run Text="{Binding PerformancePercent, StringFormat=F0}" /><Run Text="%  Q:" />
+                        <Run Text="{Binding QualityPercent, StringFormat=F0}" /><Run Text="%" />
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,12,0">
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource KpiProductionOutput}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
+                    <TextBlock Text="{Binding TotalProductionOutput, StringFormat=N0}" FontSize="28" FontWeight="Bold" Margin="0,6,0,0" />
+                    <TextBlock FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,4,0,0">
+                        <Run Text="Power: " /><Run Text="{Binding TotalPowerConsumptionKw, StringFormat=F1}" /><Run Text=" kW" />
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource KpiActiveAlarms}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
+                    <TextBlock Text="{Binding ActiveAlarms}" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource DangerBrush}" Margin="0,6,0,0" />
+                    <TextBlock FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,4,0,0">
+                        <Run Text="Critical: " /><Run Text="{Binding CriticalAlarms}" />
+                        <Run Text="  |  Updated: " /><Run Text="{Binding LastUpdatedDisplay}" />
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <!-- Real-Time Charts Row -->
+        <Grid Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="1*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource CardBorder}" Margin="0,0,12,0">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,10">
+                        <TextBlock Text="{DynamicResource SectionLiveTelemetry}" FontSize="15" FontWeight="SemiBold" DockPanel.Dock="Left" />
+                        <Button Content="{DynamicResource BtnRefresh}" Style="{StaticResource GhostButton}" Command="{Binding LoadCommand}" DockPanel.Dock="Right" Padding="10,4" />
+                    </DockPanel>
+                    <lvc:CartesianChart Height="240"
+                                        Series="{Binding TelemetryChartSeries}"
+                                        XAxes="{Binding TelemetryXAxes}"
+                                        YAxes="{Binding TelemetryYAxes}" />
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="1" Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource SectionOeeBreakdown}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
+                    <lvc:CartesianChart Height="240"
+                                        Series="{Binding OeeChartSeries}"
+                                        XAxes="{Binding OeeChartXAxes}"
+                                        YAxes="{Binding OeeChartYAxes}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Machine Fleet Cards + Recent Events -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*" />
+                <ColumnDefinition Width="2*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource CardBorder}" Margin="0,0,12,0">
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource SectionMachineFleet}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12" />
+                    <ItemsControl ItemsSource="{Binding Machines}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="2" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource ElevatedCardBorder}" Margin="0,0,10,10">
+                                    <StackPanel>
+                                        <DockPanel Margin="0,0,0,6">
+                                            <TextBlock Text="{Binding Code}" FontWeight="Bold" FontSize="14" DockPanel.Dock="Left" />
+                                            <Border DockPanel.Dock="Right" CornerRadius="10" Padding="8,2"
+                                                    Background="{Binding Status, Converter={StaticResource MachineStatusToBrushConverter}}">
+                                                <TextBlock Text="{Binding Status}" FontSize="11" FontWeight="Bold" Foreground="#FFFFFF" />
+                                            </Border>
+                                        </DockPanel>
+                                        <TextBlock Text="{Binding Name}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,8" TextTrimming="CharacterEllipsis" />
+                                        <UniformGrid Columns="3">
+                                            <StackPanel>
+                                                <TextBlock Text="Temp" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" />
+                                                <TextBlock FontSize="12" FontWeight="SemiBold">
+                                                    <Run Text="{Binding TemperatureC, StringFormat=F1}" /><Run Text=" °C" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                            <StackPanel>
+                                                <TextBlock Text="Power" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" />
+                                                <TextBlock FontSize="12" FontWeight="SemiBold">
+                                                    <Run Text="{Binding PowerConsumptionKw, StringFormat=F1}" /><Run Text=" kW" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                            <StackPanel>
+                                                <TextBlock Text="RPM" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" />
+                                                <TextBlock Text="{Binding MotorSpeedRpm, StringFormat=F0}" FontSize="12" FontWeight="SemiBold" />
+                                            </StackPanel>
+                                        </UniformGrid>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="1" Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource SectionRecentEvents}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12" />
+                    <DataGrid ItemsSource="{Binding RecentEvents}" Style="{StaticResource IndustrialDataGrid}" MaxHeight="360">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Time" Binding="{Binding Timestamp, StringFormat=HH:mm:ss}" Width="72" />
+                            <DataGridTextColumn Header="Machine" Binding="{Binding MachineCode}" Width="78" />
+                            <DataGridTextColumn Header="Event" Binding="{Binding Message}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </StackPanel>
+</UserControl>

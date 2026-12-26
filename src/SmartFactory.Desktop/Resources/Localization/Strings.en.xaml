@@ -1,0 +1,77 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="AppTitle">SmartFactory.NET — Industrial Monitoring &amp; MES</sys:String>
+    <sys:String x:Key="SimulationDisclaimer">SIMULATED ENVIRONMENT — Not certified for physical industrial control</sys:String>
+
+    <!-- Navigation -->
+    <sys:String x:Key="NavDashboard">Dashboard</sys:String>
+    <sys:String x:Key="NavMachines">Machines</sys:String>
+    <sys:String x:Key="NavProduction">Production</sys:String>
+    <sys:String x:Key="NavAlarms">Alarms</sys:String>
+    <sys:String x:Key="NavMaintenance">Maintenance</sys:String>
+    <sys:String x:Key="NavAnalytics">Analytics</sys:String>
+    <sys:String x:Key="NavSettings">Settings</sys:String>
+
+    <!-- Auth -->
+    <sys:String x:Key="LoginTitle">Sign In to SmartFactory.NET</sys:String>
+    <sys:String x:Key="LoginSubtitle">Authenticate with your Operator or Administrator credentials</sys:String>
+    <sys:String x:Key="LabelApiUrl">Backend API URL</sys:String>
+    <sys:String x:Key="LabelUsername">Username</sys:String>
+    <sys:String x:Key="LabelPassword">Password</sys:String>
+    <sys:String x:Key="BtnSignIn">Sign In</sys:String>
+    <sys:String x:Key="BtnSignOut">Sign Out</sys:String>
+
+    <!-- Dashboard KPIs -->
+    <sys:String x:Key="KpiTotalMachines">Total Machines</sys:String>
+    <sys:String x:Key="KpiRunning">Running</sys:String>
+    <sys:String x:Key="KpiStopped">Stopped / Fault</sys:String>
+    <sys:String x:Key="KpiActiveAlarms">Active Alarms</sys:String>
+    <sys:String x:Key="KpiProductionOutput">Production Output</sys:String>
+    <sys:String x:Key="KpiEnergyConsumption">Power Consumption</sys:String>
+    <sys:String x:Key="KpiOee">Factory OEE</sys:String>
+    <sys:String x:Key="SectionLiveTelemetry">Live Telemetry Trend</sys:String>
+    <sys:String x:Key="SectionOeeBreakdown">OEE Component Breakdown</sys:String>
+    <sys:String x:Key="SectionMachineFleet">Shop-Floor Machine Status</sys:String>
+    <sys:String x:Key="SectionRecentEvents">Recent System Events</sys:String>
+
+    <!-- Machines -->
+    <sys:String x:Key="SectionMachineControl">Simulated Machine Control Panel</sys:String>
+    <sys:String x:Key="BtnStart">Start</sys:String>
+    <sys:String x:Key="BtnStop">Stop</sys:String>
+    <sys:String x:Key="BtnEmergencyStop">EMERGENCY STOP</sys:String>
+    <sys:String x:Key="BtnReleaseEStop">Release E-Stop</sys:String>
+    <sys:String x:Key="BtnResetFault">Reset Fault</sys:String>
+    <sys:String x:Key="BtnMaintenanceOn">Maintenance Mode</sys:String>
+    <sys:String x:Key="BtnMaintenanceOff">Exit Maintenance</sys:String>
+    <sys:String x:Key="BtnToggleDoor">Toggle Safety Door</sys:String>
+    <sys:String x:Key="BtnSaveParameters">Apply Parameters</sys:String>
+    <sys:String x:Key="BtnSaveThresholds">Save Thresholds</sys:String>
+    <sys:String x:Key="BtnRefresh">Refresh</sys:String>
+
+    <!-- Production -->
+    <sys:String x:Key="SectionProductionOrders">Production Orders &amp; OEE Tracking</sys:String>
+    <sys:String x:Key="SectionCreateOrder">Create Production Order</sys:String>
+    <sys:String x:Key="BtnCreateOrder">Create Order</sys:String>
+    <sys:String x:Key="BtnRecordBatch">Record Batch</sys:String>
+
+    <!-- Alarms -->
+    <sys:String x:Key="SectionAlarmCenter">Industrial Alarm Center</sys:String>
+    <sys:String x:Key="BtnAcknowledge">Acknowledge</sys:String>
+    <sys:String x:Key="BtnResolve">Resolve</sys:String>
+    <sys:String x:Key="BtnSimulateFault">Simulate Fault</sys:String>
+
+    <!-- Maintenance -->
+    <sys:String x:Key="SectionMaintenanceSchedule">Maintenance Schedules &amp; Service History</sys:String>
+    <sys:String x:Key="SectionRuleAnomalies">Rule-Based Anomaly Detection (Deterministic Rules)</sys:String>
+    <sys:String x:Key="BtnScheduleMaintenance">Schedule Service</sys:String>
+    <sys:String x:Key="BtnCompleteMaintenance">Mark Completed</sys:String>
+
+    <!-- Analytics & Settings -->
+    <sys:String x:Key="SectionAnalyticsOee">OEE Comparison by Machine (%)</sys:String>
+    <sys:String x:Key="SectionAnalyticsPower">Average Power Draw by Machine (kW)</sys:String>
+    <sys:String x:Key="SectionSettingsAppearance">Appearance &amp; Localization</sys:String>
+    <sys:String x:Key="SectionAuditLogs">Security Audit Trail (Administrator)</sys:String>
+    <sys:String x:Key="LabelTheme">Theme</sys:String>
+    <sys:String x:Key="LabelLanguage">Language</sys:String>
+</ResourceDictionary>

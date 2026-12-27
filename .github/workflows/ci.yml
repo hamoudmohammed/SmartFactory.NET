@@ -1,0 +1,62 @@
+name: SmartFactory.NET CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test-linux:
+    name: Build & Test Core Services (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore cross-platform projects
+        run: |
+          dotnet restore src/SmartFactory.Api/SmartFactory.Api.csproj
+          dotnet restore src/SmartFactory.Simulator/SmartFactory.Simulator.csproj
+          dotnet restore tests/SmartFactory.UnitTests/SmartFactory.UnitTests.csproj
+          dotnet restore tests/SmartFactory.IntegrationTests/SmartFactory.IntegrationTests.csproj
+
+      - name: Build cross-platform projects
+        run: |
+          dotnet build src/SmartFactory.Api/SmartFactory.Api.csproj --configuration Release --no-restore
+          dotnet build src/SmartFactory.Simulator/SmartFactory.Simulator.csproj --configuration Release --no-restore
+          dotnet build tests/SmartFactory.UnitTests/SmartFactory.UnitTests.csproj --configuration Release --no-restore
+          dotnet build tests/SmartFactory.IntegrationTests/SmartFactory.IntegrationTests.csproj --configuration Release --no-restore
+
+      - name: Run Unit & Integration Tests
+        run: |
+          dotnet test tests/SmartFactory.UnitTests/SmartFactory.UnitTests.csproj --configuration Release --no-build --verbosity normal --collect:"XPlat Code Coverage"
+          dotnet test tests/SmartFactory.IntegrationTests/SmartFactory.IntegrationTests.csproj --configuration Release --no-build --verbosity normal
+
+  build-full-solution-windows:
+    name: Build Full Solution + WPF Desktop (Windows)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore full solution
+        run: dotnet restore SmartFactory.sln
+
+      - name: Build full solution (including WPF)
+        run: dotnet build SmartFactory.sln --configuration Release --no-restore
+
+      - name: Run all automated tests
+        run: |
+          dotnet test tests/SmartFactory.UnitTests/SmartFactory.UnitTests.csproj --configuration Release --no-build --verbosity minimal
+          dotnet test tests/SmartFactory.IntegrationTests/SmartFactory.IntegrationTests.csproj --configuration Release --no-build --verbosity minimal

@@ -1,0 +1,72 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: smartfactory-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-smartfactory}
+      POSTGRES_USER: ${POSTGRES_USER:-smartfactory_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-smartfactory_user} -d ${POSTGRES_DB:-smartfactory}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: smartfactory-mosquitto
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./docker/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto_data:/mosquitto/data
+
+  api:
+    build:
+      context: .
+      dockerfile: src/SmartFactory.Api/Dockerfile
+    container_name: smartfactory-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
+    ports:
+      - "5000:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Database__Provider: PostgreSQL
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-smartfactory};Username=${POSTGRES_USER:-smartfactory_user};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
+      Jwt__SecretKey: ${SMARTFACTORY_JWT_SECRET:?Set SMARTFACTORY_JWT_SECRET in .env}
+      SeedUsers__AdminPassword: ${SMARTFACTORY_SEED_ADMIN_PASSWORD:-}
+      SeedUsers__OperatorPassword: ${SMARTFACTORY_SEED_OPERATOR_PASSWORD:-}
+      Mqtt__Enabled: "true"
+      Mqtt__Host: mosquitto
+      Mqtt__Port: 1883
+      Swagger__Enabled: "true"
+
+  simulator:
+    build:
+      context: .
+      dockerfile: src/SmartFactory.Simulator/Dockerfile
+    container_name: smartfactory-simulator
+    restart: unless-stopped
+    depends_on:
+      - mosquitto
+      - api
+    environment:
+      Mqtt__Enabled: "true"
+      Mqtt__Host: mosquitto
+      Mqtt__Port: 1883
+      Simulator__PublishIntervalMs: 1500
+
+volumes:
+  postgres_data:
+  mosquitto_data:

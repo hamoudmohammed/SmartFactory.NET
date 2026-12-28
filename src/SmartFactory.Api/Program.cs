@@ -151,6 +151,7 @@ try
 
     app.MapControllers();
     app.MapHub<FactoryHub>("/hubs/factory");
+    app.MapGet("/", () => Results.Redirect("/swagger")).ExcludeFromDescription().AllowAnonymous();
     app.MapGet("/health", () => Results.Ok(new
     {
         status = "Healthy",

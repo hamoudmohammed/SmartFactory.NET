@@ -23,7 +23,6 @@ public sealed class FactoryApiClient
     public FactoryApiClient(HttpClient http)
     {
         _http = http;
-        _http.BaseAddress = new Uri(BaseUrl);
         _http.Timeout = TimeSpan.FromSeconds(15);
     }
 
@@ -32,7 +31,6 @@ public sealed class FactoryApiClient
         if (Uri.TryCreate(url.Trim().TrimEnd('/'), UriKind.Absolute, out var uri))
         {
             BaseUrl = uri.ToString().TrimEnd('/');
-            _http.BaseAddress = new Uri(BaseUrl + "/");
         }
     }
 
@@ -44,9 +42,11 @@ public sealed class FactoryApiClient
             : new AuthenticationHeaderValue("Bearer", token);
     }
 
+    private string BuildUrl(string relativePath) => $"{BaseUrl}/{relativePath.TrimStart('/')}";
+
     public async Task<LoginResponse?> LoginAsync(string username, string password, CancellationToken ct = default)
     {
-        var resp = await _http.PostAsJsonAsync("api/auth/login", new LoginRequest(username, password), JsonOptions, ct);
+        var resp = await _http.PostAsJsonAsync(BuildUrl("api/auth/login"), new LoginRequest(username, password), JsonOptions, ct);
         if (!resp.IsSuccessStatusCode)
         {
             return null;
@@ -62,63 +62,63 @@ public sealed class FactoryApiClient
     }
 
     public Task<DashboardOverviewDto?> GetDashboardOverviewAsync(CancellationToken ct = default) =>
-        _http.GetFromJsonAsync<DashboardOverviewDto>("api/dashboard/overview", JsonOptions, ct);
+        _http.GetFromJsonAsync<DashboardOverviewDto>(BuildUrl("api/dashboard/overview"), JsonOptions, ct);
 
     public Task<AnalyticsSummaryDto?> GetAnalyticsAsync(CancellationToken ct = default) =>
-        _http.GetFromJsonAsync<AnalyticsSummaryDto>("api/dashboard/analytics", JsonOptions, ct);
+        _http.GetFromJsonAsync<AnalyticsSummaryDto>(BuildUrl("api/dashboard/analytics"), JsonOptions, ct);
 
     public Task<List<AuditLogDto>?> GetAuditLogsAsync(int limit = 100, CancellationToken ct = default) =>
-        _http.GetFromJsonAsync<List<AuditLogDto>>($"api/dashboard/audit-logs?limit={limit}", JsonOptions, ct);
+        _http.GetFromJsonAsync<List<AuditLogDto>>(BuildUrl($"api/dashboard/audit-logs?limit={limit}"), JsonOptions, ct);
 
     public Task<List<MachineSummaryDto>?> GetMachinesAsync(CancellationToken ct = default) =>
-        _http.GetFromJsonAsync<List<MachineSummaryDto>>("api/machines", JsonOptions, ct);
+        _http.GetFromJsonAsync<List<MachineSummaryDto>>(BuildUrl("api/machines"), JsonOptions, ct);
 
     public Task<MachineDetailDto?> GetMachineDetailAsync(Guid machineId, CancellationToken ct = default) =>
-        _http.GetFromJsonAsync<MachineDetailDto>($"api/machines/{machineId}", JsonOptions, ct);
+        _http.GetFromJsonAsync<MachineDetailDto>(BuildUrl($"api/machines/{machineId}"), JsonOptions, ct);
 
     public Task<List<MachineTelemetryDto>?> GetMachineTelemetryAsync(Guid machineId, int limit = 60, CancellationToken ct = default) =>
-        _http.GetFromJsonAsync<List<MachineTelemetryDto>>($"api/machines/{machineId}/telemetry?limit={limit}", JsonOptions, ct);
+        _http.GetFromJsonAsync<List<MachineTelemetryDto>>(BuildUrl($"api/machines/{machineId}/telemetry?limit={limit}"), JsonOptions, ct);
 
     public async Task<CommandExecutionResultDto?> SendMachineCommandAsync(Guid machineId, MachineCommandRequest request, CancellationToken ct = default)
     {
-        var resp = await _http.PostAsJsonAsync($"api/machines/{machineId}/commands", request, JsonOptions, ct);
+        var resp = await _http.PostAsJsonAsync(BuildUrl($"api/machines/{machineId}/commands"), request, JsonOptions, ct);
         return await resp.Content.ReadFromJsonAsync<CommandExecutionResultDto>(JsonOptions, ct);
     }
 
     public async Task<MachineDetailDto?> UpdateParametersAsync(Guid machineId, UpdateMachineParametersRequest request, CancellationToken ct = default)
     {
-        var resp = await _http.PutAsJsonAsync($"api/machines/{machineId}/parameters", request, JsonOptions, ct);
+        var resp = await _http.PutAsJsonAsync(BuildUrl($"api/machines/{machineId}/parameters"), request, JsonOptions, ct);
         resp.EnsureSuccessStatusCode();
         return await resp.Content.ReadFromJsonAsync<MachineDetailDto>(JsonOptions, ct);
     }
 
     public async Task<MachineDetailDto?> UpdateThresholdsAsync(Guid machineId, UpdateThresholdsRequest request, CancellationToken ct = default)
     {
-        var resp = await _http.PutAsJsonAsync($"api/machines/{machineId}/thresholds", request, JsonOptions, ct);
+        var resp = await _http.PutAsJsonAsync(BuildUrl($"api/machines/{machineId}/thresholds"), request, JsonOptions, ct);
         resp.EnsureSuccessStatusCode();
         return await resp.Content.ReadFromJsonAsync<MachineDetailDto>(JsonOptions, ct);
     }
 
     public Task<List<ProductionOrderDto>?> GetProductionOrdersAsync(CancellationToken ct = default) =>
-        _http.GetFromJsonAsync<List<ProductionOrderDto>>("api/production-orders", JsonOptions, ct);
+        _http.GetFromJsonAsync<List<ProductionOrderDto>>(BuildUrl("api/production-orders"), JsonOptions, ct);
 
     public async Task<ProductionOrderDto?> CreateProductionOrderAsync(CreateProductionOrderRequest request, CancellationToken ct = default)
     {
-        var resp = await _http.PostAsJsonAsync("api/production-orders", request, JsonOptions, ct);
+        var resp = await _http.PostAsJsonAsync(BuildUrl("api/production-orders"), request, JsonOptions, ct);
         resp.EnsureSuccessStatusCode();
         return await resp.Content.ReadFromJsonAsync<ProductionOrderDto>(JsonOptions, ct);
     }
 
     public async Task<ProductionOrderDto?> UpdateOrderStatusAsync(Guid orderId, ProductionOrderStatus status, CancellationToken ct = default)
     {
-        var resp = await _http.PatchAsync($"api/production-orders/{orderId}/status?status={status}", null, ct);
+        var resp = await _http.PatchAsync(BuildUrl($"api/production-orders/{orderId}/status?status={status}"), null, ct);
         resp.EnsureSuccessStatusCode();
         return await resp.Content.ReadFromJsonAsync<ProductionOrderDto>(JsonOptions, ct);
     }
 
     public async Task<ProductionOrderDto?> RecordProductionBatchAsync(Guid orderId, RecordProductionBatchRequest request, CancellationToken ct = default)
     {
-        var resp = await _http.PostAsJsonAsync($"api/production-orders/{orderId}/records", request, JsonOptions, ct);
+        var resp = await _http.PostAsJsonAsync(BuildUrl($"api/production-orders/{orderId}/records"), request, JsonOptions, ct);
         resp.EnsureSuccessStatusCode();
         return await resp.Content.ReadFromJsonAsync<ProductionOrderDto>(JsonOptions, ct);
     }
@@ -126,47 +126,47 @@ public sealed class FactoryApiClient
     public Task<List<AlarmDto>?> GetAlarmsAsync(AlarmStatus? status = null, CancellationToken ct = default)
     {
         var path = status.HasValue ? $"api/alarms?status={status}" : "api/alarms";
-        return _http.GetFromJsonAsync<List<AlarmDto>>(path, JsonOptions, ct);
+        return _http.GetFromJsonAsync<List<AlarmDto>>(BuildUrl(path), JsonOptions, ct);
     }
 
     public async Task<AlarmDto?> AcknowledgeAlarmAsync(Guid alarmId, CancellationToken ct = default)
     {
-        var resp = await _http.PostAsync($"api/alarms/{alarmId}/acknowledge", null, ct);
+        var resp = await _http.PostAsync(BuildUrl($"api/alarms/{alarmId}/acknowledge"), null, ct);
         resp.EnsureSuccessStatusCode();
         return await resp.Content.ReadFromJsonAsync<AlarmDto>(JsonOptions, ct);
     }
 
     public async Task<AlarmDto?> ResolveAlarmAsync(Guid alarmId, CancellationToken ct = default)
     {
-        var resp = await _http.PostAsync($"api/alarms/{alarmId}/resolve", null, ct);
+        var resp = await _http.PostAsync(BuildUrl($"api/alarms/{alarmId}/resolve"), null, ct);
         resp.EnsureSuccessStatusCode();
         return await resp.Content.ReadFromJsonAsync<AlarmDto>(JsonOptions, ct);
     }
 
     public async Task<AlarmDto?> SimulateFaultAsync(Guid machineId, SimulateFaultRequest request, CancellationToken ct = default)
     {
-        var resp = await _http.PostAsJsonAsync($"api/alarms/simulate-fault/{machineId}", request, JsonOptions, ct);
+        var resp = await _http.PostAsJsonAsync(BuildUrl($"api/alarms/simulate-fault/{machineId}"), request, JsonOptions, ct);
         resp.EnsureSuccessStatusCode();
         return await resp.Content.ReadFromJsonAsync<AlarmDto>(JsonOptions, ct);
     }
 
     public Task<List<MaintenanceRecordDto>?> GetMaintenanceRecordsAsync(CancellationToken ct = default) =>
-        _http.GetFromJsonAsync<List<MaintenanceRecordDto>>("api/maintenance", JsonOptions, ct);
+        _http.GetFromJsonAsync<List<MaintenanceRecordDto>>(BuildUrl("api/maintenance"), JsonOptions, ct);
 
     public async Task<MaintenanceRecordDto?> ScheduleMaintenanceAsync(CreateMaintenanceRecordRequest request, CancellationToken ct = default)
     {
-        var resp = await _http.PostAsJsonAsync("api/maintenance", request, JsonOptions, ct);
+        var resp = await _http.PostAsJsonAsync(BuildUrl("api/maintenance"), request, JsonOptions, ct);
         resp.EnsureSuccessStatusCode();
         return await resp.Content.ReadFromJsonAsync<MaintenanceRecordDto>(JsonOptions, ct);
     }
 
     public async Task<MaintenanceRecordDto?> CompleteMaintenanceAsync(Guid recordId, CompleteMaintenanceRequest request, CancellationToken ct = default)
     {
-        var resp = await _http.PostAsJsonAsync($"api/maintenance/{recordId}/complete", request, JsonOptions, ct);
+        var resp = await _http.PostAsJsonAsync(BuildUrl($"api/maintenance/{recordId}/complete"), request, JsonOptions, ct);
         resp.EnsureSuccessStatusCode();
         return await resp.Content.ReadFromJsonAsync<MaintenanceRecordDto>(JsonOptions, ct);
     }
 
     public Task<List<RuleAnomalyAlertDto>?> GetRuleAnomaliesAsync(CancellationToken ct = default) =>
-        _http.GetFromJsonAsync<List<RuleAnomalyAlertDto>>("api/maintenance/anomalies", JsonOptions, ct);
+        _http.GetFromJsonAsync<List<RuleAnomalyAlertDto>>(BuildUrl("api/maintenance/anomalies"), JsonOptions, ct);
 }

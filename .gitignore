@@ -68,4 +68,6 @@ Desktop.ini
 logs/
 *.log
 *.db
+*.db-shm
+*.db-wal
 *.sqlite

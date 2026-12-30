@@ -11,6 +11,7 @@
                         <ComboBox ItemsSource="{Binding FilterOptions}" SelectedItem="{Binding SelectedFilter}" Width="140" Style="{StaticResource IndustrialComboBox}" Margin="0,0,10,0" />
                         <Button Content="{DynamicResource BtnAcknowledge}" Style="{StaticResource WarningButton}" Command="{Binding AcknowledgeSelectedCommand}" Margin="0,0,8,0" />
                         <Button Content="{DynamicResource BtnResolve}" Style="{StaticResource SuccessButton}" Command="{Binding ResolveSelectedCommand}" Margin="0,0,8,0" />
+                        <Button Content="{DynamicResource BtnExportCsv}" Style="{StaticResource GhostButton}" Command="{Binding ExportCsvCommand}" Margin="0,0,8,0" />
                         <Button Content="{DynamicResource BtnRefresh}" Style="{StaticResource GhostButton}" Command="{Binding LoadCommand}" />
                     </StackPanel>
                 </DockPanel>

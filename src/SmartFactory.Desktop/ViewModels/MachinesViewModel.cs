@@ -1,9 +1,12 @@
 using System.Collections.ObjectModel;
+using System.IO;
+using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
+using Microsoft.Win32;
 using SkiaSharp;
 using SmartFactory.Application.DTOs;
 using SmartFactory.Desktop.Services;
@@ -243,6 +246,31 @@ public partial class MachinesViewModel : ObservableObject
         catch (Exception ex)
         {
             StatusFeedback = $"Threshold update failed (Admin required): {ex.Message}";
+        }
+    }
+
+    [RelayCommand]
+    private async Task ExportTelemetryCsvAsync()
+    {
+        if (SelectedMachine is null) return;
+        try
+        {
+            var dialog = new SaveFileDialog
+            {
+                Filter = "CSV files (*.csv)|*.csv|All files (*.*)|*.*",
+                FileName = $"smartfactory-telemetry-{SelectedMachine.Code}-{DateTime.Now:yyyyMMdd-HHmmss}.csv",
+                Title = $"Export {SelectedMachine.Code} Telemetry to CSV"
+            };
+
+            if (dialog.ShowDialog() != true) return;
+
+            var csv = await _api.ExportMachineTelemetryCsvAsync(SelectedMachine.Id);
+            await File.WriteAllTextAsync(dialog.FileName, csv, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+            StatusFeedback = $"Telemetry for {SelectedMachine.Code} exported to {Path.GetFileName(dialog.FileName)}.";
+        }
+        catch (Exception ex)
+        {
+            StatusFeedback = $"Telemetry CSV export failed: {ex.Message}";
         }
     }
 

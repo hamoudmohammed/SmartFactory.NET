@@ -48,6 +48,7 @@
     <sys:String x:Key="BtnSaveParameters">Parameter übernehmen</sys:String>
     <sys:String x:Key="BtnSaveThresholds">Grenzwerte speichern</sys:String>
     <sys:String x:Key="BtnRefresh">Aktualisieren</sys:String>
+    <sys:String x:Key="BtnExportCsv">CSV exportieren</sys:String>
 
     <!-- Production -->
     <sys:String x:Key="SectionProductionOrders">Fertigungsaufträge &amp; OEE-Erfassung</sys:String>

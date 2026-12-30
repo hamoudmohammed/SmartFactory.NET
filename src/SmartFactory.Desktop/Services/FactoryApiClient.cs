@@ -79,6 +79,13 @@ public sealed class FactoryApiClient
     public Task<List<MachineTelemetryDto>?> GetMachineTelemetryAsync(Guid machineId, int limit = 60, CancellationToken ct = default) =>
         _http.GetFromJsonAsync<List<MachineTelemetryDto>>(BuildUrl($"api/machines/{machineId}/telemetry?limit={limit}"), JsonOptions, ct);
 
+    public async Task<string> ExportMachineTelemetryCsvAsync(Guid machineId, int limit = 500, CancellationToken ct = default)
+    {
+        var resp = await _http.GetAsync(BuildUrl($"api/machines/{machineId}/telemetry/export?limit={limit}"), ct);
+        resp.EnsureSuccessStatusCode();
+        return await resp.Content.ReadAsStringAsync(ct);
+    }
+
     public async Task<CommandExecutionResultDto?> SendMachineCommandAsync(Guid machineId, MachineCommandRequest request, CancellationToken ct = default)
     {
         var resp = await _http.PostAsJsonAsync(BuildUrl($"api/machines/{machineId}/commands"), request, JsonOptions, ct);
@@ -127,6 +134,16 @@ public sealed class FactoryApiClient
     {
         var path = status.HasValue ? $"api/alarms?status={status}" : "api/alarms";
         return _http.GetFromJsonAsync<List<AlarmDto>>(BuildUrl(path), JsonOptions, ct);
+    }
+
+    public async Task<string> ExportAlarmsCsvAsync(AlarmStatus? status = null, int limit = 500, CancellationToken ct = default)
+    {
+        var path = status.HasValue
+            ? $"api/alarms/export?status={status}&limit={limit}"
+            : $"api/alarms/export?limit={limit}";
+        var resp = await _http.GetAsync(BuildUrl(path), ct);
+        resp.EnsureSuccessStatusCode();
+        return await resp.Content.ReadAsStringAsync(ct);
     }
 
     public async Task<AlarmDto?> AcknowledgeAlarmAsync(Guid alarmId, CancellationToken ct = default)

@@ -130,7 +130,10 @@
             <!-- Historical Telemetry Chart -->
             <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
                 <StackPanel>
-                    <TextBlock Text="Historical Telemetry (Temperature °C &amp; Power kW)" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8" />
+                    <DockPanel LastChildFill="False" Margin="0,0,0,8">
+                        <TextBlock Text="Historical Telemetry (Temperature °C &amp; Power kW)" FontSize="14" FontWeight="SemiBold" DockPanel.Dock="Left" VerticalAlignment="Center" />
+                        <Button Content="{DynamicResource BtnExportCsv}" Style="{StaticResource GhostButton}" Command="{Binding ExportTelemetryCsvCommand}" DockPanel.Dock="Right" Padding="12,4" />
+                    </DockPanel>
                     <lvc:CartesianChart Height="200"
                                         Background="{DynamicResource SurfaceBrush}"
                                         Series="{Binding HistorySeries}"

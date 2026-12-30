@@ -1,6 +1,9 @@
 using System.Collections.ObjectModel;
+using System.IO;
+using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Win32;
 using SmartFactory.Application.DTOs;
 using SmartFactory.Desktop.Services;
 using SmartFactory.Domain.Enums;
@@ -241,6 +244,38 @@ public partial class AlarmsViewModel(FactoryApiClient api) : ObservableObject
         catch (Exception ex)
         {
             StatusFeedback = $"Fault simulation failed (Admin required): {ex.Message}";
+        }
+    }
+
+    [RelayCommand]
+    private async Task ExportCsvAsync()
+    {
+        try
+        {
+            AlarmStatus? statusFilter = SelectedFilter switch
+            {
+                "Active" => AlarmStatus.Active,
+                "Acknowledged" => AlarmStatus.Acknowledged,
+                "Resolved" => AlarmStatus.Resolved,
+                _ => null
+            };
+
+            var dialog = new SaveFileDialog
+            {
+                Filter = "CSV files (*.csv)|*.csv|All files (*.*)|*.*",
+                FileName = $"smartfactory-alarms-{DateTime.Now:yyyyMMdd-HHmmss}.csv",
+                Title = "Export Alarms to CSV"
+            };
+
+            if (dialog.ShowDialog() != true) return;
+
+            var csv = await api.ExportAlarmsCsvAsync(statusFilter);
+            await File.WriteAllTextAsync(dialog.FileName, csv, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+            StatusFeedback = $"Alarms exported to {Path.GetFileName(dialog.FileName)}.";
+        }
+        catch (Exception ex)
+        {
+            StatusFeedback = $"CSV export failed: {ex.Message}";
         }
     }
 }

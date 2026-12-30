@@ -44,7 +44,7 @@ public sealed class GlobalExceptionMiddleware(RequestDelegate next, ILogger<Glob
             };
             problem.Extensions["traceId"] = context.TraceIdentifier;
 
-            await context.Response.WriteAsJsonAsync(problem);
+            await context.Response.WriteAsJsonAsync(problem, options: null, contentType: "application/problem+json");
         }
     }
 }

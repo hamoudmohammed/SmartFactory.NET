@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using SmartFactory.Application.Contracts.Mqtt;
 using SmartFactory.Application.DTOs;
@@ -283,5 +284,69 @@ public sealed class ApiIntegrationTests(FactoryApiFactory factory) : IClassFixtu
         // Unknown machine telemetry export returns 404
         var missingResp = await adminClient.GetAsync($"/api/machines/{Guid.NewGuid()}/telemetry/export");
         Assert.Equal(HttpStatusCode.NotFound, missingResp.StatusCode);
+    }
+
+    [Fact]
+    public async Task RootPath_RedirectsToSwagger_AndIncludesSecurityHeaders()
+    {
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false
+        });
+
+        var resp = await client.GetAsync("/");
+
+        Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+        Assert.Equal("/swagger", resp.Headers.Location?.ToString());
+        Assert.Equal("nosniff", resp.Headers.GetValues("X-Content-Type-Options").Single());
+        Assert.Equal("DENY", resp.Headers.GetValues("X-Frame-Options").Single());
+        Assert.Equal("no-referrer", resp.Headers.GetValues("Referrer-Policy").Single());
+    }
+
+    [Fact]
+    public async Task ProtectedEndpoints_WithoutToken_Return401Unauthorized()
+    {
+        using var client = factory.CreateClient();
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/machines")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/alarms/export")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/dashboard/overview")).StatusCode);
+    }
+
+    [Fact]
+    public async Task GlobalExceptionMiddleware_ReturnsRfc7807ProblemDetailsWithTraceId()
+    {
+        using var adminClient = await CreateAuthenticatedClientAsync("admin", FactoryApiFactory.TestAdminPassword);
+
+        // KeyNotFoundException -> 404 ProblemDetails
+        var notFoundResp = await adminClient.PostAsJsonAsync(
+            $"/api/alarms/simulate-fault/{Guid.NewGuid()}",
+            new SimulateFaultRequest("OVERHEAT", "Non-existent machine test"));
+
+        Assert.Equal(HttpStatusCode.NotFound, notFoundResp.StatusCode);
+        Assert.Equal("application/problem+json", notFoundResp.Content.Headers.ContentType?.MediaType);
+
+        using var notFoundDoc = JsonDocument.Parse(await notFoundResp.Content.ReadAsStringAsync());
+        Assert.Equal(404, notFoundDoc.RootElement.GetProperty("status").GetInt32());
+        Assert.Equal("Resource not found", notFoundDoc.RootElement.GetProperty("title").GetString());
+        Assert.False(string.IsNullOrWhiteSpace(notFoundDoc.RootElement.GetProperty("traceId").GetString()));
+
+        // ArgumentException -> 400 ProblemDetails
+        var badReqResp = await adminClient.PostAsJsonAsync("/api/production-orders", new CreateProductionOrderRequest(
+            OrderNumber: "",
+            ProductName: "Invalid Order",
+            ProductSku: "SKU-ERR",
+            MachineId: Guid.NewGuid(),
+            TargetQuantity: 10,
+            IdealCycleTimeSeconds: 5.0,
+            PlannedProductionTimeMinutes: 10.0));
+
+        Assert.Equal(HttpStatusCode.BadRequest, badReqResp.StatusCode);
+        Assert.Equal("application/problem+json", badReqResp.Content.Headers.ContentType?.MediaType);
+
+        using var badReqDoc = JsonDocument.Parse(await badReqResp.Content.ReadAsStringAsync());
+        Assert.Equal(400, badReqDoc.RootElement.GetProperty("status").GetInt32());
+        Assert.Equal("Validation error", badReqDoc.RootElement.GetProperty("title").GetString());
+        Assert.False(string.IsNullOrWhiteSpace(badReqDoc.RootElement.GetProperty("traceId").GetString()));
     }
 }

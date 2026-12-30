@@ -180,6 +180,7 @@ try
 
     var app = builder.Build();
 
+    app.UseMiddleware<SecurityHeadersMiddleware>();
     app.UseMiddleware<GlobalExceptionMiddleware>();
     app.UseSerilogRequestLogging();
 

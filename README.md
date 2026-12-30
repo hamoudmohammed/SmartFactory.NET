@@ -43,8 +43,9 @@
   - Uses **MQTTnet v5** over Eclipse Mosquitto for telemetry (`smartfactory/machines/{code}/telemetry`), status transitions (`.../status`), and control commands (`.../commands`).
   - Handles broker outages, automatic exponential-backoff reconnection, subscription restoration, and strict JSON/topic payload validation.
 - **ASP.NET Core REST API & Real-Time SignalR Hub (`SmartFactory.Api`)**
-  - Clean RESTful endpoints documented with **Swagger / OpenAPI**.
-  - **JWT Bearer authentication** with Role-Based Access Control (`Operator` and `Administrator`), PBKDF2-SHA256 salted password hashing, and immutable security audit logging.
+  - Clean RESTful endpoints documented with **Swagger / OpenAPI** (root `/` redirects to `/swagger`), plus dependency-aware `/health` checks (database connectivity + MQTT status) wired into Docker Compose healthchecks.
+  - **JWT Bearer authentication** with Role-Based Access Control (`Operator` and `Administrator`), PBKDF2-SHA256 salted password hashing, login rate limiting (`429 Too Many Requests`), configurable CORS origins, defensive HTTP security headers, RFC 7807 `ProblemDetails`, and immutable security audit logging.
+  - **Operational CSV Exports** for alarms and machine telemetry with RFC 4180 escaping and spreadsheet formula-injection neutralization.
   - **SignalR (`/hubs/factory`)** broadcasts live telemetry, machine state changes, alarms, system events, and factory KPIs.
 - **Production & OEE Management**
   - Manage production orders, machine assignments, target/completed/rejected counts, cycle times, and batch records.
@@ -55,7 +56,7 @@
 - **Industrial WPF MVVM Desktop Application (`SmartFactory.Desktop`)**
   - Built with **WPF**, **CommunityToolkit.Mvvm**, and **LiveCharts2** (SkiaSharp).
   - Dynamic **Dark & Light themes** and runtime **English (`en-US`) / German (`de-DE`)** localization.
-  - Full 7-section sidebar navigation: *Dashboard, Machines, Production, Alarms, Maintenance, Analytics, Settings*.
+  - Full 7-section sidebar navigation: *Dashboard, Machines, Production, Alarms, Maintenance, Analytics, Settings*, including one-click CSV export for alarms and machine telemetry.
 
 ---
 
@@ -273,11 +274,12 @@ dotnet run --project src/SmartFactory.Desktop/SmartFactory.Desktop.csproj
 
 | Area | Endpoints | Access |
 |---|---|---|
-| Auth | `POST /api/auth/login`, `GET /api/auth/me`, `GET /api/auth/users`, `POST /api/auth/register` | Public / Auth / Admin |
+| Health | `GET /health` (database connectivity & MQTT status), `GET /` (redirects to `/swagger`) | Public |
+| Auth | `POST /api/auth/login` (rate-limited), `GET /api/auth/me`, `GET /api/auth/users`, `POST /api/auth/register` | Public / Auth / Admin |
 | Dashboard | `GET /api/dashboard/overview`, `GET /api/dashboard/analytics`, `GET /api/dashboard/audit-logs` | Auth / Admin |
-| Machines | `GET /api/machines`, `GET /api/machines/{id}`, `GET /api/machines/{id}/telemetry`, `GET /api/machines/{id}/events`, `POST /api/machines/{id}/commands`, `PUT /api/machines/{id}/parameters`, `PUT /api/machines/{id}/thresholds` | Operator / Admin |
+| Machines | `GET /api/machines`, `GET /api/machines/{id}`, `GET /api/machines/{id}/telemetry`, `GET /api/machines/{id}/telemetry/export`, `GET /api/machines/{id}/events`, `POST /api/machines/{id}/commands`, `PUT /api/machines/{id}/parameters`, `PUT /api/machines/{id}/thresholds` | Operator / Admin |
 | Production | `GET/POST /api/production-orders`, `PATCH /api/production-orders/{id}/status`, `POST /api/production-orders/{id}/records` | Operator / Admin |
-| Alarms | `GET /api/alarms`, `POST /api/alarms/{id}/acknowledge`, `POST /api/alarms/{id}/resolve`, `POST /api/alarms/simulate-fault/{machineId}` | Operator / Admin |
+| Alarms | `GET /api/alarms`, `GET /api/alarms/export`, `POST /api/alarms/{id}/acknowledge`, `POST /api/alarms/{id}/resolve`, `POST /api/alarms/simulate-fault/{machineId}` | Operator / Admin |
 | Maintenance | `GET/POST /api/maintenance`, `POST /api/maintenance/{id}/complete`, `GET /api/maintenance/anomalies` | Operator / Admin |
 
 ### SignalR Real-Time Events (`/hubs/factory`)
@@ -303,23 +305,26 @@ dotnet test tests/SmartFactory.UnitTests/SmartFactory.UnitTests.csproj
 dotnet test tests/SmartFactory.IntegrationTests/SmartFactory.IntegrationTests.csproj
 ```
 
-**Verified Test Coverage (57 automated tests passing):**
-- **Unit Tests (`SmartFactory.UnitTests` — 51 tests):**
+**Verified Test Coverage (66 automated tests passing):**
+- **Unit Tests (`SmartFactory.UnitTests` — 54 tests):**
   - Machine state machine valid & disallowed transitions
   - Safety interlocks (guard door, LOTO lockout, E-Stop release, critical limits, unacknowledged alarms)
   - OEE calculation & clamping edge cases
   - Threshold evaluator & telemetry plausibility validation
   - Deterministic rule-based anomaly detection
+  - CSV serializer RFC 4180 escaping & spreadsheet formula-injection neutralization
   - MQTT topic parsing & JSON schema validation
   - Multi-machine simulator lifecycle & concurrent thread-safety stress test
   - EF Core database seeding idempotency, PBKDF2 password hashing, and JWT key enforcement
-- **Integration Tests (`SmartFactory.IntegrationTests` — 6 end-to-end suites):**
-  - Health & OpenAPI/Swagger endpoints
-  - JWT authentication & Operator vs. Administrator RBAC enforcement (`403 Forbidden` vs `200 OK`)
+- **Integration Tests (`SmartFactory.IntegrationTests` — 12 end-to-end suites):**
+  - Dependency-aware `/health` checks (DB + MQTT), root `/` → `/swagger` redirect, and security headers
+  - JWT authentication (`401 Unauthorized`), Operator vs. Administrator RBAC (`403 Forbidden` vs `200 OK`), login rate limiting (`429 Too Many Requests`), and configurable CORS enforcement
+  - RFC 7807 `ProblemDetails` (`application/problem+json` + `traceId`) error handling
   - Machine command execution, E-Stop state transitions, and interlock rejection (`422 Unprocessable Entity`)
   - Production order creation, batch recording, and OEE computation
   - Fault simulation, alarm acknowledgment/resolution, and maintenance completion
   - Telemetry ingestion auto-alarm generation and auto-recovery
+  - Operational CSV export endpoints for alarms and machine telemetry
 
 ---
 

@@ -1,8 +1,11 @@
 using System.Security.Claims;
+using System.Text;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using SmartFactory.Application.DTOs;
 using SmartFactory.Application.Interfaces;
+using SmartFactory.Application.Services;
 
 namespace SmartFactory.Api.Controllers;
 
@@ -26,8 +29,10 @@ public sealed class AuthController(IAuthService authService) : FactoryController
 {
     [HttpPost("login")]
     [AllowAnonymous]
+    [EnableRateLimiting("login")]
     [ProducesResponseType(typeof(LoginResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
     public async Task<ActionResult<LoginResponse>> Login([FromBody] LoginRequest request, CancellationToken ct)
     {
         var result = await authService.LoginAsync(request, ct);
@@ -81,6 +86,26 @@ public sealed class MachinesController(IMachineService machineService) : Factory
         [FromQuery] int limit = 100,
         CancellationToken ct = default) =>
         Ok(await machineService.GetTelemetryHistoryAsync(id, limit, ct));
+
+    [HttpGet("{id:guid}/telemetry/export")]
+    [Produces("text/csv")]
+    public async Task<IActionResult> ExportTelemetryCsv(
+        Guid id,
+        [FromQuery] int limit = 500,
+        CancellationToken ct = default)
+    {
+        var machine = await machineService.GetByIdAsync(id, ct);
+        if (machine is null)
+        {
+            return NotFound();
+        }
+
+        var clampedLimit = Math.Clamp(limit, 1, 5000);
+        var telemetry = await machineService.GetTelemetryHistoryAsync(id, clampedLimit, ct);
+        var csv = CsvExporter.ExportTelemetry(telemetry);
+        var fileName = $"smartfactory-telemetry-{machine.Code}-{DateTimeOffset.UtcNow:yyyyMMdd-HHmmss}.csv";
+        return File(Encoding.UTF8.GetBytes(csv), "text/csv; charset=utf-8", fileName);
+    }
 
     [HttpGet("{id:guid}/events")]
     public async Task<ActionResult<IReadOnlyList<MachineEventDto>>> GetEvents(

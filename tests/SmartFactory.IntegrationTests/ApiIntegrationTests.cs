@@ -42,6 +42,12 @@ public sealed class ApiIntegrationTests(FactoryApiFactory factory) : IClassFixtu
         var health = await client.GetAsync("/health");
         Assert.Equal(HttpStatusCode.OK, health.StatusCode);
 
+        using var doc = JsonDocument.Parse(await health.Content.ReadAsStringAsync());
+        var root = doc.RootElement;
+        Assert.Equal("Healthy", root.GetProperty("status").GetString());
+        Assert.Equal("Healthy", root.GetProperty("checks").GetProperty("database").GetProperty("status").GetString());
+        Assert.Equal("Disabled", root.GetProperty("checks").GetProperty("mqtt").GetProperty("status").GetString());
+
         var swagger = await client.GetAsync("/swagger/v1/swagger.json");
         Assert.Equal(HttpStatusCode.OK, swagger.StatusCode);
     }
@@ -196,5 +202,86 @@ public sealed class ApiIntegrationTests(FactoryApiFactory factory) : IClassFixtu
 
         var alarmsAfterRecovery = await alarmService.GetAlarmsAsync(AlarmStatus.Active, conv.Id);
         Assert.DoesNotContain(alarmsAfterRecovery, a => a.Code == "TEMP_WARNING");
+    }
+
+    [Fact]
+    public async Task LoginEndpoint_RateLimiter_Returns429WhenLimitExceeded()
+    {
+        using var strictFactory = factory.WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting("RateLimiting:LoginPermitLimit", "2");
+            builder.UseSetting("RateLimiting:LoginWindowSeconds", "60");
+        });
+        using var client = strictFactory.CreateClient();
+
+        var badLogin = new LoginRequest("operator", "WrongPassword!");
+        var first = await client.PostAsJsonAsync("/api/auth/login", badLogin);
+        var second = await client.PostAsJsonAsync("/api/auth/login", badLogin);
+        var third = await client.PostAsJsonAsync("/api/auth/login", badLogin);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, first.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, second.StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, third.StatusCode);
+    }
+
+    [Fact]
+    public async Task CorsPolicy_AllowsConfiguredOrigin_AndBlocksUntrustedOrigin()
+    {
+        using var client = factory.CreateClient();
+
+        using var allowedReq = new HttpRequestMessage(HttpMethod.Get, "/health");
+        allowedReq.Headers.Add("Origin", "https://trusted.smartfactory.local");
+        var allowedResp = await client.SendAsync(allowedReq);
+        Assert.True(allowedResp.Headers.TryGetValues("Access-Control-Allow-Origin", out var allowedValues));
+        Assert.Contains("https://trusted.smartfactory.local", allowedValues);
+
+        using var blockedReq = new HttpRequestMessage(HttpMethod.Get, "/health");
+        blockedReq.Headers.Add("Origin", "https://untrusted.example.com");
+        var blockedResp = await client.SendAsync(blockedReq);
+        Assert.False(blockedResp.Headers.Contains("Access-Control-Allow-Origin"));
+    }
+
+    [Fact]
+    public async Task CsvExportEndpoints_AlarmsAndTelemetry_ReturnValidCsv()
+    {
+        using var adminClient = await CreateAuthenticatedClientAsync("admin", FactoryApiFactory.TestAdminPassword);
+        var machines = await adminClient.GetFromJsonAsync<List<MachineSummaryDto>>("/api/machines", JsonOptions);
+        var cnc = machines!.Single(m => m.Code == "CNC-01");
+
+        // Ensure at least one alarm and telemetry record exist
+        var faultResp = await adminClient.PostAsJsonAsync(
+            $"/api/alarms/simulate-fault/{cnc.Id}",
+            new SimulateFaultRequest("CSV_TEST_FAULT", "CSV export test fault"));
+        faultResp.EnsureSuccessStatusCode();
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            var machineService = scope.ServiceProvider.GetRequiredService<IMachineService>();
+            await machineService.IngestTelemetryAsync(new TelemetryMqttMessage(
+                "CNC-01", DateTimeOffset.UtcNow, 48.5, 6.2, 3200, 1.4, 14.8,
+                cnc.TotalProductionCount + 1, cnc.TotalOperatingHours + 0.05,
+                MachineStatus.Running, true, false, false));
+        }
+
+        // Export alarms CSV
+        var alarmsCsvResp = await adminClient.GetAsync($"/api/alarms/export?machineId={cnc.Id}");
+        alarmsCsvResp.EnsureSuccessStatusCode();
+        Assert.Equal("text/csv", alarmsCsvResp.Content.Headers.ContentType?.MediaType);
+        var alarmsCsv = await alarmsCsvResp.Content.ReadAsStringAsync();
+        Assert.StartsWith("Id,MachineCode,MachineName,Code,", alarmsCsv);
+        Assert.Contains("CSV_TEST_FAULT", alarmsCsv);
+
+        // Export telemetry CSV
+        var telemetryCsvResp = await adminClient.GetAsync($"/api/machines/{cnc.Id}/telemetry/export?limit=10");
+        telemetryCsvResp.EnsureSuccessStatusCode();
+        Assert.Equal("text/csv", telemetryCsvResp.Content.Headers.ContentType?.MediaType);
+        var telemetryCsv = await telemetryCsvResp.Content.ReadAsStringAsync();
+        Assert.StartsWith("Id,MachineCode,Timestamp,Status,TemperatureC,", telemetryCsv);
+        Assert.Contains("CNC-01", telemetryCsv);
+        Assert.Contains("48.50", telemetryCsv);
+
+        // Unknown machine telemetry export returns 404
+        var missingResp = await adminClient.GetAsync($"/api/machines/{Guid.NewGuid()}/telemetry/export");
+        Assert.Equal(HttpStatusCode.NotFound, missingResp.StatusCode);
     }
 }

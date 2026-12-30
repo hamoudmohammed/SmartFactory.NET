@@ -1,7 +1,9 @@
+using System.Text;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SmartFactory.Application.DTOs;
 using SmartFactory.Application.Interfaces;
+using SmartFactory.Application.Services;
 using SmartFactory.Domain.Enums;
 
 namespace SmartFactory.Api.Controllers;
@@ -69,6 +71,21 @@ public sealed class AlarmsController(IAlarmService alarmService) : FactoryContro
         [FromQuery] int limit = 100,
         CancellationToken ct = default) =>
         Ok(await alarmService.GetAlarmsAsync(status, machineId, limit, ct));
+
+    [HttpGet("export")]
+    [Produces("text/csv")]
+    public async Task<IActionResult> ExportCsv(
+        [FromQuery] AlarmStatus? status = null,
+        [FromQuery] Guid? machineId = null,
+        [FromQuery] int limit = 500,
+        CancellationToken ct = default)
+    {
+        var clampedLimit = Math.Clamp(limit, 1, 5000);
+        var alarms = await alarmService.GetAlarmsAsync(status, machineId, clampedLimit, ct);
+        var csv = CsvExporter.ExportAlarms(alarms);
+        var fileName = $"smartfactory-alarms-{DateTimeOffset.UtcNow:yyyyMMdd-HHmmss}.csv";
+        return File(Encoding.UTF8.GetBytes(csv), "text/csv; charset=utf-8", fileName);
+    }
 
     [HttpPost("{id:guid}/acknowledge")]
     [Authorize(Roles = "Operator,Administrator")]

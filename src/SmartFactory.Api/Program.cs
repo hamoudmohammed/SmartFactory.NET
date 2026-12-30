@@ -1,6 +1,8 @@
 using System.Text;
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -121,13 +123,59 @@ try
         });
     });
 
+    var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
     builder.Services.AddCors(options =>
     {
         options.AddPolicy("DesktopAndDev", policy =>
+        {
             policy.AllowAnyHeader()
-                  .AllowAnyMethod()
-                  .SetIsOriginAllowed(_ => true)
-                  .AllowCredentials());
+                  .AllowAnyMethod();
+
+            if (allowedOrigins.Length > 0)
+            {
+                policy.WithOrigins(allowedOrigins)
+                      .AllowCredentials();
+            }
+            else if (builder.Environment.IsDevelopment())
+            {
+                policy.SetIsOriginAllowed(_ => true)
+                      .AllowCredentials();
+            }
+        });
+    });
+
+    var loginPermitLimit = Math.Max(1, builder.Configuration.GetValue("RateLimiting:LoginPermitLimit", 10));
+    var loginWindowSeconds = Math.Max(1, builder.Configuration.GetValue("RateLimiting:LoginWindowSeconds", 60));
+    builder.Services.AddRateLimiter(options =>
+    {
+        options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+        options.OnRejected = async (context, ct) =>
+        {
+            if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+            {
+                context.HttpContext.Response.Headers.RetryAfter =
+                    ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString();
+            }
+
+            await context.HttpContext.Response.WriteAsJsonAsync(new
+            {
+                title = "Too Many Requests",
+                status = StatusCodes.Status429TooManyRequests,
+                detail = "Too many login attempts. Please retry later."
+            }, ct);
+        };
+
+        options.AddPolicy("login", httpContext =>
+        {
+            var partitionKey = httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            return RateLimitPartition.GetFixedWindowLimiter(partitionKey, _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = loginPermitLimit,
+                Window = TimeSpan.FromSeconds(loginWindowSeconds),
+                QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                QueueLimit = 0
+            });
+        });
     });
 
     var app = builder.Build();
@@ -146,18 +194,64 @@ try
     }
 
     app.UseCors("DesktopAndDev");
+    app.UseRateLimiter();
     app.UseAuthentication();
     app.UseAuthorization();
 
     app.MapControllers();
     app.MapHub<FactoryHub>("/hubs/factory");
     app.MapGet("/", () => Results.Redirect("/swagger")).ExcludeFromDescription().AllowAnonymous();
-    app.MapGet("/health", () => Results.Ok(new
+    app.MapGet("/health", async (
+        SmartFactoryDbContext db,
+        IMqttCommunicationService mqtt,
+        IConfiguration config,
+        CancellationToken ct) =>
     {
-        status = "Healthy",
-        service = "SmartFactory.Api",
-        timestamp = DateTimeOffset.UtcNow
-    })).AllowAnonymous();
+        bool dbConnected;
+        try
+        {
+            dbConnected = await db.Database.CanConnectAsync(ct);
+        }
+        catch
+        {
+            dbConnected = false;
+        }
+
+        var mqttEnabled = config.GetValue("Mqtt:Enabled", true);
+        var mqttConnected = mqtt.IsConnected;
+        var mqttStatus = !mqttEnabled
+            ? "Disabled"
+            : mqttConnected ? "Healthy" : "Degraded";
+
+        var overallStatus = !dbConnected
+            ? "Unhealthy"
+            : mqttEnabled && !mqttConnected ? "Degraded" : "Healthy";
+
+        var payload = new
+        {
+            status = overallStatus,
+            service = "SmartFactory.Api",
+            timestamp = DateTimeOffset.UtcNow,
+            checks = new
+            {
+                database = new
+                {
+                    status = dbConnected ? "Healthy" : "Unhealthy",
+                    provider = db.Database.ProviderName ?? "Unknown"
+                },
+                mqtt = new
+                {
+                    status = mqttStatus,
+                    enabled = mqttEnabled,
+                    connected = mqttConnected
+                }
+            }
+        };
+
+        return dbConnected
+            ? Results.Ok(payload)
+            : Results.Json(payload, statusCode: StatusCodes.Status503ServiceUnavailable);
+    }).AllowAnonymous();
 
     // Initialize database schema & demonstration seed data
     using (var scope = app.Services.CreateScope())

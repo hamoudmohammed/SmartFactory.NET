@@ -51,6 +51,12 @@ services:
       Mqtt__Host: mosquitto
       Mqtt__Port: 1883
       Swagger__Enabled: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET /health HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\" >&3 && grep -q \"200 OK\" <&3'"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
   simulator:
     build:
@@ -59,8 +65,10 @@ services:
     container_name: smartfactory-simulator
     restart: unless-stopped
     depends_on:
-      - mosquitto
-      - api
+      mosquitto:
+        condition: service_started
+      api:
+        condition: service_healthy
     environment:
       Mqtt__Enabled: "true"
       Mqtt__Host: mosquitto

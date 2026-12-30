@@ -28,6 +28,9 @@ public sealed class FactoryApiFactory : WebApplicationFactory<Program>, IAsyncLi
         builder.UseSetting("Mqtt:Enabled", "false");
         builder.UseSetting("Simulation:RunEmbeddedFallback", "false");
         builder.UseSetting("Swagger:Enabled", "true");
+        builder.UseSetting("Cors:AllowedOrigins:0", "https://trusted.smartfactory.local");
+        builder.UseSetting("RateLimiting:LoginPermitLimit", "50");
+        builder.UseSetting("RateLimiting:LoginWindowSeconds", "60");
     }
 
     public Task InitializeAsync() => Task.CompletedTask;

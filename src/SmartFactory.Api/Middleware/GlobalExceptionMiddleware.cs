@@ -43,6 +43,10 @@ public sealed class GlobalExceptionMiddleware(RequestDelegate next, ILogger<Glob
                 Instance = context.Request.Path
             };
             problem.Extensions["traceId"] = context.TraceIdentifier;
+            if (context.Items.TryGetValue(CorrelationIdMiddleware.HeaderName, out var cid) && cid is string correlationId)
+            {
+                problem.Extensions["correlationId"] = correlationId;
+            }
 
             await context.Response.WriteAsJsonAsync(problem, options: null, contentType: "application/problem+json");
         }

@@ -366,4 +366,43 @@ public sealed class ApiIntegrationTests(FactoryApiFactory factory) : IClassFixtu
         var csv = await csvResp.Content.ReadAsStringAsync();
         Assert.StartsWith("Id,Timestamp,Username,Action,EntityType,EntityId,Details", csv);
     }
+
+    [Fact]
+    public async Task CorrelationIdMiddleware_GeneratesSanitizesAndPropagatesAcrossErrors()
+    {
+        using var client = factory.CreateClient();
+
+        // 1. Generates correlation ID when absent
+        var generatedResp = await client.GetAsync("/health");
+        Assert.True(generatedResp.Headers.TryGetValues("X-Correlation-ID", out var generatedValues));
+        Assert.False(string.IsNullOrWhiteSpace(generatedValues.Single()));
+
+        // 2. Preserves valid caller-supplied correlation ID
+        using var customReq = new HttpRequestMessage(HttpMethod.Get, "/health");
+        customReq.Headers.Add("X-Correlation-ID", "trace-demo-2026.01");
+        var customResp = await client.SendAsync(customReq);
+        Assert.Equal("trace-demo-2026.01", customResp.Headers.GetValues("X-Correlation-ID").Single());
+
+        // 3. Replaces invalid/unsafe caller-supplied header value
+        using var unsafeReq = new HttpRequestMessage(HttpMethod.Get, "/health");
+        unsafeReq.Headers.Add("X-Correlation-ID", "invalid header with spaces!");
+        var unsafeResp = await client.SendAsync(unsafeReq);
+        var sanitizedId = unsafeResp.Headers.GetValues("X-Correlation-ID").Single();
+        Assert.NotEqual("invalid header with spaces!", sanitizedId);
+        Assert.False(string.IsNullOrWhiteSpace(sanitizedId));
+
+        // 4. Propagates correlation ID into RFC 7807 ProblemDetails on errors
+        using var adminClient = await CreateAuthenticatedClientAsync("admin", FactoryApiFactory.TestAdminPassword);
+        using var errReq = new HttpRequestMessage(HttpMethod.Post, $"/api/alarms/simulate-fault/{Guid.NewGuid()}")
+        {
+            Content = JsonContent.Create(new SimulateFaultRequest("OVERHEAT", "Correlation error trace test"))
+        };
+        errReq.Headers.Add("X-Correlation-ID", "err-corr-99");
+        var errResp = await adminClient.SendAsync(errReq);
+
+        Assert.Equal(HttpStatusCode.NotFound, errResp.StatusCode);
+        Assert.Equal("err-corr-99", errResp.Headers.GetValues("X-Correlation-ID").Single());
+        using var errDoc = JsonDocument.Parse(await errResp.Content.ReadAsStringAsync());
+        Assert.Equal("err-corr-99", errDoc.RootElement.GetProperty("correlationId").GetString());
+    }
 }

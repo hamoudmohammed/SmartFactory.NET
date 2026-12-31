@@ -169,4 +169,18 @@ public sealed class DashboardController(IDashboardService dashboardService) : Fa
         [FromQuery] int limit = 100,
         CancellationToken ct = default) =>
         Ok(await dashboardService.GetAuditLogsAsync(limit, ct));
+
+    [HttpGet("audit-logs/export")]
+    [Authorize(Roles = "Administrator")]
+    [Produces("text/csv")]
+    public async Task<IActionResult> ExportAuditLogsCsv(
+        [FromQuery] int limit = 500,
+        CancellationToken ct = default)
+    {
+        var clampedLimit = Math.Clamp(limit, 1, 5000);
+        var logs = await dashboardService.GetAuditLogsAsync(clampedLimit, ct);
+        var csv = CsvExporter.ExportAuditLogs(logs);
+        var fileName = $"smartfactory-audit-logs-{DateTimeOffset.UtcNow:yyyyMMdd-HHmmss}.csv";
+        return File(Encoding.UTF8.GetBytes(csv), "text/csv; charset=utf-8", fileName);
+    }
 }

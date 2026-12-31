@@ -349,4 +349,21 @@ public sealed class ApiIntegrationTests(FactoryApiFactory factory) : IClassFixtu
         Assert.Equal("Validation error", badReqDoc.RootElement.GetProperty("title").GetString());
         Assert.False(string.IsNullOrWhiteSpace(badReqDoc.RootElement.GetProperty("traceId").GetString()));
     }
+
+    [Fact]
+    public async Task AuditLogsExportEndpoint_EnforcesAdminRoleAndReturnsCsv()
+    {
+        using var operatorClient = await CreateAuthenticatedClientAsync("operator", FactoryApiFactory.TestOperatorPassword);
+        using var adminClient = await CreateAuthenticatedClientAsync("admin", FactoryApiFactory.TestAdminPassword);
+
+        var forbiddenResp = await operatorClient.GetAsync("/api/dashboard/audit-logs/export");
+        Assert.Equal(HttpStatusCode.Forbidden, forbiddenResp.StatusCode);
+
+        var csvResp = await adminClient.GetAsync("/api/dashboard/audit-logs/export?limit=25");
+        csvResp.EnsureSuccessStatusCode();
+        Assert.Equal("text/csv", csvResp.Content.Headers.ContentType?.MediaType);
+
+        var csv = await csvResp.Content.ReadAsStringAsync();
+        Assert.StartsWith("Id,Timestamp,Username,Action,EntityType,EntityId,Details", csv);
+    }
 }

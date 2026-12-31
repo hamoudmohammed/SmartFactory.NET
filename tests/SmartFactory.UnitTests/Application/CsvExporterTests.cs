@@ -76,4 +76,25 @@ public sealed class CsvExporterTests
         Assert.StartsWith("Id,MachineCode,Timestamp,Status,TemperatureC,", lines[0]);
         Assert.Equal("42,LASER-01,2026-12-30T00:20:00.0000000+00:00,Running,51.25,6.50,2400.00,1.75,18.40,1250,412.50", lines[1]);
     }
+
+    [Fact]
+    public void ExportAuditLogs_FormatsHeaderAndSanitizesDetails()
+    {
+        var ts = new DateTimeOffset(2026, 12, 31, 21, 0, 0, TimeSpan.Zero);
+        var entry = new AuditLogDto(
+            7,
+            "admin",
+            "MachineCommand",
+            "Machine",
+            "CNC-01",
+            "=Start, \"line 1\"",
+            ts);
+
+        var csv = CsvExporter.ExportAuditLogs([entry]);
+        var lines = csv.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+
+        Assert.Equal(2, lines.Length);
+        Assert.Equal("Id,Timestamp,Username,Action,EntityType,EntityId,Details", lines[0]);
+        Assert.Contains("7,2026-12-31T21:00:00.0000000+00:00,admin,MachineCommand,Machine,CNC-01,\"'=Start, \"\"line 1\"\"\"", lines[1]);
+    }
 }

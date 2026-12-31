@@ -1,9 +1,12 @@
 using System.Collections.ObjectModel;
+using System.IO;
+using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
+using Microsoft.Win32;
 using SkiaSharp;
 using SmartFactory.Application.DTOs;
 using SmartFactory.Desktop.Services;
@@ -190,6 +193,31 @@ public partial class SettingsViewModel : ObservableObject
         catch (Exception ex)
         {
             StatusFeedback = $"Audit logs unavailable: {ex.Message}";
+        }
+    }
+
+    [RelayCommand]
+    private async Task ExportAuditLogsCsvAsync()
+    {
+        if (!IsAdmin) return;
+        try
+        {
+            var dialog = new SaveFileDialog
+            {
+                Filter = "CSV files (*.csv)|*.csv|All files (*.*)|*.*",
+                FileName = $"smartfactory-audit-logs-{DateTime.Now:yyyyMMdd-HHmmss}.csv",
+                Title = "Export Security Audit Logs to CSV"
+            };
+
+            if (dialog.ShowDialog() != true) return;
+
+            var csv = await _api.ExportAuditLogsCsvAsync();
+            await File.WriteAllTextAsync(dialog.FileName, csv, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+            StatusFeedback = $"Audit logs exported to {Path.GetFileName(dialog.FileName)}.";
+        }
+        catch (Exception ex)
+        {
+            StatusFeedback = $"Audit log CSV export failed: {ex.Message}";
         }
     }
 }

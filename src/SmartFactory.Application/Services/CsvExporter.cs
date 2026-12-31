@@ -58,6 +58,25 @@ public static class CsvExporter
         return sb.ToString();
     }
 
+    public static string ExportAuditLogs(IEnumerable<AuditLogDto> logs)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("Id,Timestamp,Username,Action,EntityType,EntityId,Details");
+
+        foreach (var log in logs)
+        {
+            sb.Append(log.Id.ToString(CultureInfo.InvariantCulture)).Append(',');
+            sb.Append(EscapeText(log.Timestamp.ToString("O", CultureInfo.InvariantCulture))).Append(',');
+            sb.Append(EscapeText(log.Username)).Append(',');
+            sb.Append(EscapeText(log.Action)).Append(',');
+            sb.Append(EscapeText(log.EntityType)).Append(',');
+            sb.Append(EscapeText(log.EntityId)).Append(',');
+            sb.AppendLine(EscapeText(log.Details ?? string.Empty));
+        }
+
+        return sb.ToString();
+    }
+
     public static string EscapeText(string? value)
     {
         if (string.IsNullOrEmpty(value))

@@ -42,7 +42,10 @@
             <StackPanel>
                 <DockPanel LastChildFill="False" Margin="0,0,0,10">
                     <TextBlock Text="{DynamicResource SectionAuditLogs}" FontSize="15" FontWeight="Bold" DockPanel.Dock="Left" VerticalAlignment="Center" />
-                    <Button Content="{DynamicResource BtnRefresh}" Style="{StaticResource GhostButton}" Command="{Binding LoadAuditLogsCommand}" DockPanel.Dock="Right" Padding="12,5" />
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Content="{DynamicResource BtnExportCsv}" Style="{StaticResource GhostButton}" Command="{Binding ExportAuditLogsCsvCommand}" Padding="12,5" Margin="0,0,8,0" />
+                        <Button Content="{DynamicResource BtnRefresh}" Style="{StaticResource GhostButton}" Command="{Binding LoadAuditLogsCommand}" Padding="12,5" />
+                    </StackPanel>
                 </DockPanel>
                 <DataGrid ItemsSource="{Binding AuditLogs}" Style="{StaticResource IndustrialDataGrid}" MaxHeight="340">
                     <DataGrid.Columns>

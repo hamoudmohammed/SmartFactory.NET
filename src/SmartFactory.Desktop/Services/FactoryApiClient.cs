@@ -70,6 +70,13 @@ public sealed class FactoryApiClient
     public Task<List<AuditLogDto>?> GetAuditLogsAsync(int limit = 100, CancellationToken ct = default) =>
         _http.GetFromJsonAsync<List<AuditLogDto>>(BuildUrl($"api/dashboard/audit-logs?limit={limit}"), JsonOptions, ct);
 
+    public async Task<string> ExportAuditLogsCsvAsync(int limit = 500, CancellationToken ct = default)
+    {
+        var resp = await _http.GetAsync(BuildUrl($"api/dashboard/audit-logs/export?limit={limit}"), ct);
+        resp.EnsureSuccessStatusCode();
+        return await resp.Content.ReadAsStringAsync(ct);
+    }
+
     public Task<List<MachineSummaryDto>?> GetMachinesAsync(CancellationToken ct = default) =>
         _http.GetFromJsonAsync<List<MachineSummaryDto>>(BuildUrl("api/machines"), JsonOptions, ct);
 

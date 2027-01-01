@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -404,5 +405,54 @@ public sealed class ApiIntegrationTests(FactoryApiFactory factory) : IClassFixtu
         Assert.Equal("err-corr-99", errResp.Headers.GetValues("X-Correlation-ID").Single());
         using var errDoc = JsonDocument.Parse(await errResp.Content.ReadAsStringAsync());
         Assert.Equal("err-corr-99", errDoc.RootElement.GetProperty("correlationId").GetString());
+    }
+
+    [Fact]
+    public async Task HealthLiveAndReadyProbes_ReturnExpectedPayloads()
+    {
+        using var client = factory.CreateClient();
+
+        var liveResp = await client.GetAsync("/health/live");
+        Assert.Equal(HttpStatusCode.OK, liveResp.StatusCode);
+        using var liveDoc = JsonDocument.Parse(await liveResp.Content.ReadAsStringAsync());
+        Assert.Equal("Alive", liveDoc.RootElement.GetProperty("status").GetString());
+
+        var readyResp = await client.GetAsync("/health/ready");
+        Assert.Equal(HttpStatusCode.OK, readyResp.StatusCode);
+        using var readyDoc = JsonDocument.Parse(await readyResp.Content.ReadAsStringAsync());
+        Assert.Equal("Healthy", readyDoc.RootElement.GetProperty("status").GetString());
+        Assert.Equal("Healthy", readyDoc.RootElement.GetProperty("checks").GetProperty("database").GetProperty("status").GetString());
+    }
+
+    [Fact]
+    public async Task ResponseCompression_CompressesJsonAndCsvWhenGzipAccepted()
+    {
+        using var client = await CreateAuthenticatedClientAsync("admin", FactoryApiFactory.TestAdminPassword);
+
+        using var jsonReq = new HttpRequestMessage(HttpMethod.Get, "/api/machines");
+        jsonReq.Headers.AcceptEncoding.Add(new StringWithQualityHeaderValue("gzip"));
+        var jsonResp = await client.SendAsync(jsonReq);
+        jsonResp.EnsureSuccessStatusCode();
+        Assert.Contains("gzip", jsonResp.Content.Headers.ContentEncoding);
+
+        await using (var gzipStream = new GZipStream(await jsonResp.Content.ReadAsStreamAsync(), CompressionMode.Decompress))
+        using (var reader = new StreamReader(gzipStream))
+        {
+            var body = await reader.ReadToEndAsync();
+            Assert.Contains("CNC-01", body);
+        }
+
+        using var csvReq = new HttpRequestMessage(HttpMethod.Get, "/api/alarms/export");
+        csvReq.Headers.AcceptEncoding.Add(new StringWithQualityHeaderValue("gzip"));
+        var csvResp = await client.SendAsync(csvReq);
+        csvResp.EnsureSuccessStatusCode();
+        Assert.Contains("gzip", csvResp.Content.Headers.ContentEncoding);
+
+        await using (var gzipStream = new GZipStream(await csvResp.Content.ReadAsStreamAsync(), CompressionMode.Decompress))
+        using (var reader = new StreamReader(gzipStream))
+        {
+            var body = await reader.ReadToEndAsync();
+            Assert.StartsWith("Id,MachineCode,MachineName,Code,", body);
+        }
     }
 }

@@ -1,8 +1,10 @@
+using System.IO.Compression;
 using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -178,11 +180,26 @@ try
         });
     });
 
+    builder.Services.AddResponseCompression(options =>
+    {
+        options.EnableForHttps = true;
+        options.Providers.Add<BrotliCompressionProvider>();
+        options.Providers.Add<GzipCompressionProvider>();
+        options.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat(
+        [
+            "text/csv",
+            "application/problem+json"
+        ]);
+    });
+    builder.Services.Configure<BrotliCompressionProviderOptions>(o => o.Level = CompressionLevel.Fastest);
+    builder.Services.Configure<GzipCompressionProviderOptions>(o => o.Level = CompressionLevel.Fastest);
+
     var app = builder.Build();
 
     app.UseMiddleware<CorrelationIdMiddleware>();
     app.UseMiddleware<SecurityHeadersMiddleware>();
     app.UseMiddleware<GlobalExceptionMiddleware>();
+    app.UseResponseCompression();
     app.UseSerilogRequestLogging();
 
     if (app.Environment.IsDevelopment() || app.Configuration.GetValue("Swagger:Enabled", true))
@@ -203,11 +220,18 @@ try
     app.MapControllers();
     app.MapHub<FactoryHub>("/hubs/factory");
     app.MapGet("/", () => Results.Redirect("/swagger")).ExcludeFromDescription().AllowAnonymous();
-    app.MapGet("/health", async (
+    app.MapGet("/health/live", () => Results.Ok(new
+    {
+        status = "Alive",
+        service = "SmartFactory.Api",
+        timestamp = DateTimeOffset.UtcNow
+    })).AllowAnonymous();
+
+    static async Task<IResult> CheckReadinessAsync(
         SmartFactoryDbContext db,
         IMqttCommunicationService mqtt,
         IConfiguration config,
-        CancellationToken ct) =>
+        CancellationToken ct)
     {
         bool dbConnected;
         try
@@ -253,7 +277,10 @@ try
         return dbConnected
             ? Results.Ok(payload)
             : Results.Json(payload, statusCode: StatusCodes.Status503ServiceUnavailable);
-    }).AllowAnonymous();
+    }
+
+    app.MapGet("/health", CheckReadinessAsync).AllowAnonymous();
+    app.MapGet("/health/ready", CheckReadinessAsync).AllowAnonymous();
 
     // Initialize database schema & demonstration seed data
     using (var scope = app.Services.CreateScope())

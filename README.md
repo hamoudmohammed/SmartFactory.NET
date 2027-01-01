@@ -43,9 +43,9 @@
   - Uses **MQTTnet v5** over Eclipse Mosquitto for telemetry (`smartfactory/machines/{code}/telemetry`), status transitions (`.../status`), and control commands (`.../commands`).
   - Handles broker outages, automatic exponential-backoff reconnection, subscription restoration, and strict JSON/topic payload validation.
 - **ASP.NET Core REST API & Real-Time SignalR Hub (`SmartFactory.Api`)**
-  - Clean RESTful endpoints documented with **Swagger / OpenAPI** (root `/` redirects to `/swagger`), plus dependency-aware `/health` checks (database connectivity + MQTT status) wired into Docker Compose healthchecks.
-  - **JWT Bearer authentication** with Role-Based Access Control (`Operator` and `Administrator`), PBKDF2-SHA256 salted password hashing, login rate limiting (`429 Too Many Requests`), configurable CORS origins, defensive HTTP security headers, RFC 7807 `ProblemDetails`, and immutable security audit logging.
-  - **Operational CSV Exports** for alarms and machine telemetry with RFC 4180 escaping and spreadsheet formula-injection neutralization.
+  - Clean RESTful endpoints documented with **Swagger / OpenAPI** (root `/` redirects to `/swagger`), plus liveness (`/health/live`) and dependency-aware readiness (`/health`, `/health/ready`) probes (database connectivity + MQTT status) wired into Docker Compose healthchecks.
+  - **JWT Bearer authentication** with Role-Based Access Control (`Operator` and `Administrator`), PBKDF2-SHA256 salted password hashing, login rate limiting (`429 Too Many Requests`), configurable CORS origins, defensive HTTP security headers, `X-Correlation-ID` request tracing (propagated into Serilog and RFC 7807 `ProblemDetails`), Gzip/Brotli response compression, and immutable security audit logging.
+  - **Operational CSV Exports** for alarms, machine telemetry, and administrator audit logs with RFC 4180 escaping and spreadsheet formula-injection neutralization.
   - **SignalR (`/hubs/factory`)** broadcasts live telemetry, machine state changes, alarms, system events, and factory KPIs.
 - **Production & OEE Management**
   - Manage production orders, machine assignments, target/completed/rejected counts, cycle times, and batch records.
@@ -56,7 +56,7 @@
 - **Industrial WPF MVVM Desktop Application (`SmartFactory.Desktop`)**
   - Built with **WPF**, **CommunityToolkit.Mvvm**, and **LiveCharts2** (SkiaSharp).
   - Dynamic **Dark & Light themes** and runtime **English (`en-US`) / German (`de-DE`)** localization.
-  - Full 7-section sidebar navigation: *Dashboard, Machines, Production, Alarms, Maintenance, Analytics, Settings*, including one-click CSV export for alarms and machine telemetry.
+  - Full 7-section sidebar navigation: *Dashboard, Machines, Production, Alarms, Maintenance, Analytics, Settings*, including one-click CSV export for alarms, machine telemetry, and administrator audit logs.
 
 ---
 
@@ -274,9 +274,9 @@ dotnet run --project src/SmartFactory.Desktop/SmartFactory.Desktop.csproj
 
 | Area | Endpoints | Access |
 |---|---|---|
-| Health | `GET /health` (database connectivity & MQTT status), `GET /` (redirects to `/swagger`) | Public |
+| Health | `GET /health`, `GET /health/ready` (database connectivity & MQTT status), `GET /health/live` (liveness), `GET /` (redirects to `/swagger`) | Public |
 | Auth | `POST /api/auth/login` (rate-limited), `GET /api/auth/me`, `GET /api/auth/users`, `POST /api/auth/register` | Public / Auth / Admin |
-| Dashboard | `GET /api/dashboard/overview`, `GET /api/dashboard/analytics`, `GET /api/dashboard/audit-logs` | Auth / Admin |
+| Dashboard | `GET /api/dashboard/overview`, `GET /api/dashboard/analytics`, `GET /api/dashboard/audit-logs`, `GET /api/dashboard/audit-logs/export` | Auth / Admin |
 | Machines | `GET /api/machines`, `GET /api/machines/{id}`, `GET /api/machines/{id}/telemetry`, `GET /api/machines/{id}/telemetry/export`, `GET /api/machines/{id}/events`, `POST /api/machines/{id}/commands`, `PUT /api/machines/{id}/parameters`, `PUT /api/machines/{id}/thresholds` | Operator / Admin |
 | Production | `GET/POST /api/production-orders`, `PATCH /api/production-orders/{id}/status`, `POST /api/production-orders/{id}/records` | Operator / Admin |
 | Alarms | `GET /api/alarms`, `GET /api/alarms/export`, `POST /api/alarms/{id}/acknowledge`, `POST /api/alarms/{id}/resolve`, `POST /api/alarms/simulate-fault/{machineId}` | Operator / Admin |
@@ -305,26 +305,27 @@ dotnet test tests/SmartFactory.UnitTests/SmartFactory.UnitTests.csproj
 dotnet test tests/SmartFactory.IntegrationTests/SmartFactory.IntegrationTests.csproj
 ```
 
-**Verified Test Coverage (66 automated tests passing):**
-- **Unit Tests (`SmartFactory.UnitTests` — 54 tests):**
+**Verified Test Coverage (71 automated tests passing):**
+- **Unit Tests (`SmartFactory.UnitTests` — 55 tests):**
   - Machine state machine valid & disallowed transitions
   - Safety interlocks (guard door, LOTO lockout, E-Stop release, critical limits, unacknowledged alarms)
   - OEE calculation & clamping edge cases
   - Threshold evaluator & telemetry plausibility validation
   - Deterministic rule-based anomaly detection
-  - CSV serializer RFC 4180 escaping & spreadsheet formula-injection neutralization
+  - CSV serializer RFC 4180 escaping & spreadsheet formula-injection neutralization (alarms, telemetry, audit logs)
   - MQTT topic parsing & JSON schema validation
   - Multi-machine simulator lifecycle & concurrent thread-safety stress test
   - EF Core database seeding idempotency, PBKDF2 password hashing, and JWT key enforcement
-- **Integration Tests (`SmartFactory.IntegrationTests` — 12 end-to-end suites):**
-  - Dependency-aware `/health` checks (DB + MQTT), root `/` → `/swagger` redirect, and security headers
+- **Integration Tests (`SmartFactory.IntegrationTests` — 16 end-to-end suites):**
+  - Liveness (`/health/live`) and dependency-aware readiness (`/health`, `/health/ready`) probes, root `/` → `/swagger` redirect, and security headers
   - JWT authentication (`401 Unauthorized`), Operator vs. Administrator RBAC (`403 Forbidden` vs `200 OK`), login rate limiting (`429 Too Many Requests`), and configurable CORS enforcement
-  - RFC 7807 `ProblemDetails` (`application/problem+json` + `traceId`) error handling
+  - `X-Correlation-ID` generation, validation, and propagation into RFC 7807 `ProblemDetails` (`application/problem+json` + `traceId` + `correlationId`)
+  - Gzip/Brotli response compression for JSON API and CSV export responses
   - Machine command execution, E-Stop state transitions, and interlock rejection (`422 Unprocessable Entity`)
   - Production order creation, batch recording, and OEE computation
   - Fault simulation, alarm acknowledgment/resolution, and maintenance completion
   - Telemetry ingestion auto-alarm generation and auto-recovery
-  - Operational CSV export endpoints for alarms and machine telemetry
+  - Operational CSV export endpoints for alarms, machine telemetry, and admin-only audit logs
 
 ---
 

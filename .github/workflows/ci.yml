@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [ main ]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-and-test-linux:
     name: Build & Test Core Services (Linux)
@@ -33,10 +37,24 @@ jobs:
           dotnet build tests/SmartFactory.UnitTests/SmartFactory.UnitTests.csproj --configuration Release --no-restore
           dotnet build tests/SmartFactory.IntegrationTests/SmartFactory.IntegrationTests.csproj --configuration Release --no-restore
 
+      - name: Validate Docker Compose configuration
+        env:
+          POSTGRES_PASSWORD: ci_placeholder_password
+          SMARTFACTORY_JWT_SECRET: ci_placeholder_jwt_signing_key_at_least_32_chars
+        run: docker compose config -q
+
       - name: Run Unit & Integration Tests
         run: |
           dotnet test tests/SmartFactory.UnitTests/SmartFactory.UnitTests.csproj --configuration Release --no-build --verbosity normal --collect:"XPlat Code Coverage"
           dotnet test tests/SmartFactory.IntegrationTests/SmartFactory.IntegrationTests.csproj --configuration Release --no-build --verbosity normal
+
+      - name: Upload Unit Test Coverage Artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit-test-coverage
+          path: tests/SmartFactory.UnitTests/TestResults/**/coverage.cobertura.xml
+          if-no-files-found: ignore
 
   build-full-solution-windows:
     name: Build Full Solution + WPF Desktop (Windows)
